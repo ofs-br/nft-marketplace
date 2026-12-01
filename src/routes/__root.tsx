@@ -1,8 +1,10 @@
-import { Link, Outlet, createRootRoute } from '@tanstack/react-router'
+import { Link, Outlet, createRootRouteWithContext } from '@tanstack/react-router'
+import type { RouterAppContext } from '@/app/router'
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootLayout,
   notFoundComponent: NotFound,
+  errorComponent: RouteError,
 })
 
 function RootLayout() {
@@ -30,6 +32,17 @@ function NotFound() {
     <section aria-labelledby="not-found-title" className="space-y-2">
       <h1 id="not-found-title" className="text-2xl font-semibold">Page not found</h1>
       <p className="text-muted-foreground">The page you requested does not exist.</p>
+      <Link to="/" search={{ page: 1 }} className="text-primary underline">Go home</Link>
+    </section>
+  )
+}
+
+function RouteError({ error }: { error: unknown }) {
+  const message = error instanceof Error ? error.message : 'Unexpected error'
+  return (
+    <section aria-labelledby="route-error-title" className="space-y-2" role="alert">
+      <h1 id="route-error-title" className="text-2xl font-semibold">Something went wrong</h1>
+      <p className="text-muted-foreground">{message}</p>
       <Link to="/" search={{ page: 1 }} className="text-primary underline">Go home</Link>
     </section>
   )

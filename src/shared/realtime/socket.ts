@@ -7,11 +7,17 @@ export function getSocket() {
   if (!socket) {
     socket = io(env.apiBaseUrl, {
       autoConnect: false,
-      // In MSW/browser mock setups this may be adapted by binding; transport documented in ARCHITECTURE.md.
+      // Integration point: MSW Socket.IO binding/transport is configured in mock layer, not in UI.
       transports: ['websocket', 'polling'],
     })
   }
   return socket
+}
+
+export function connectSocket() {
+  const s = getSocket()
+  if (!s.connected) s.connect()
+  return s
 }
 
 export function disconnectSocket() {

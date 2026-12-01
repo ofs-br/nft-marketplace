@@ -2,11 +2,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@/app/globals.css'
 import { AppProviders } from '@/app/providers'
-import { router } from '@/app/router'
+import { createAppRouter } from '@/app/router'
 import { env } from '@/shared/config/env'
 import { createAppQueryClient } from '@/shared/query/query-client'
 
 const queryClient = createAppQueryClient()
+const router = createAppRouter(queryClient)
 
 async function enableMocks() {
   if (!env.mswEnabled) return
