@@ -18,8 +18,15 @@ async function enableMocks() {
   })
 }
 
+async function exposeE2EHarness() {
+  if (!env.e2eEnabled) return
+  const { connectSocket, disconnectSocket } = await import('@/shared/realtime/socket')
+  Object.assign(window, { __mockHarness: { connectSocket, disconnectSocket } })
+}
+
 async function bootstrap() {
   await enableMocks()
+  await exposeE2EHarness()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <AppProviders router={router} queryClient={queryClient} />

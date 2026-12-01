@@ -81,7 +81,9 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 - Reconciliation integration (`src/shared/realtime/reconciliation.ts`) validates events with Zod, dedups by `id`, ignores old versions by resource, ignores events for other users, and prevents terminal order regression.
 - `nft.updated` invalidates NFT detail/list and cart/quote as needed; `order.updated` invalidates order detail and cart-related state.
 - On reconnect, refetch active resources via REST (visible NFTs, cart/quote, pending order). Events are not trusted as the only source.
-- MSW Socket.IO binding/transport will be implemented in mock layer; limitations must be documented when selected.
+- The mock uses `@mswjs/socket.io-binding` 0.2.0 with MSW's `ws.link` handler. The client uses the real `socket.io-client` package and WebSocket-only transport; polling is disabled because the binding intercepts WebSocket upgrades.
+- MSW normalizes the Socket.IO `/socket.io/` prefix before matching the WebSocket URL, so the mock link matches the normalized root URL. REST control handlers publish `nft.updated` and `order.updated` through the same mock registry.
+- The binding wrapper does not implement full server parity (including rooms, namespaces, and broadcasting semantics). The mock registry scopes order events by `userId`; tests cover the actual browser client and binding. Reconnect/reconciliation behavior remains planned for later phases.
 
 ## Session and cart policy (planned)
 
@@ -89,8 +91,17 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 - Cart is available to visitors and merged/preserved on auth. Guest scope uses persisted `guestId`; authenticated scope uses `userId`.
 - Order create uses idempotency key persisted per checkout attempt fingerprint; same key+payload recovers same order, different payload conflicts.
 
+## F2 network mock implementation
+
+- Zod contracts under `src/shared/contracts` are used at REST handler boundaries; mock fixtures provide 12 NFTs and two demo users. Archived/draft NFTs are seeded but hidden from the default catalog listing.
+- The in-memory database is persisted in `localStorage` by scenario and schema version. Reset reseeds the chosen scenario, clears timers and request counters, and persists the selected scenario for refresh.
+- Scenario selection priority is URL query parameter, stored selection, `VITE_MOCK_SCENARIO`, then `happy-path`. Scenario controls are REST endpoints under `/api/__mock/*`; no visual control panel exists yet.
+- `slow-out-of-order` uses deterministic URL-based jitter; `network-flaky` drops every second `GET /api/cart` and returns 503 for every third `GET /api/nfts`. `order-timeout-recovery` drops the first `POST /api/orders` response after saving the pending order so the same idempotency key recovers it.
+- REST handlers cover session/account, catalog, favorites, cart/quote, orders, profile, and wallets. Inputs and outputs use the shared Zod contracts; errors use `{ error: { code, message, details? } }`.
+- `pnpm test:e2e` builds with `VITE_E2E=on`; this conditionally exposes `connectSocket()` to Playwright only. The app's normal and demo builds do not expose the test harness.
+
 ## Limitations / deviations
 
-- F1/F2 baseline only: full business flows, mock DB handlers, complete scenarios, visual fidelity, and full E2E/Lighthouse evidence are pending.
-- Socket.IO MSW binding compatibility must be validated early; transport limitations will be documented here once selected/implemented.
+- F1 and F2 network infrastructure are implemented. Auth UI, full product flows, visual fidelity, full E2E coverage, Lighthouse evidence, and deploy remain pending in later phases.
+- Socket.IO mock limitation: only WebSocket transport is supported by the binding path; rooms/namespaces are not modeled. This is sufficient for the current two event types, with user scoping performed in the mock registry.
 - Fonts/assets from Figma must be added locally when implementing UI; any substitution will be recorded here.

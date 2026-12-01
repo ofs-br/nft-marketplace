@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type AxiosRequestConfig } from 'axios'
 import { env } from '@/shared/config/env'
 import { apiErrorResponseSchema, type ApiError } from '@/shared/contracts/common'
+import { getAuthToken, getOrCreateGuestId } from '@/shared/lib/storage'
 
 export interface RequestOptions extends AxiosRequestConfig {
   idempotencyKey?: string
@@ -20,8 +21,11 @@ export const http = axios.create({
 
 http.interceptors.request.use((config) => {
   const options = config as RequestOptions
+  config.headers = config.headers ?? {}
+  const token = getAuthToken()
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  config.headers['X-Guest-Id'] = getOrCreateGuestId()
   if (options.idempotencyKey) {
-    config.headers = config.headers ?? {}
     config.headers['Idempotency-Key'] = options.idempotencyKey
   }
   return config

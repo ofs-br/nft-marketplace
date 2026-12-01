@@ -4,7 +4,7 @@ Boilerplate/implementation workspace for the [challenge spec](./CHALLENGE.md), f
 
 ## Status
 
-This repository currently contains the **F1 foundation boilerplate** (Vite+React+TS, pnpm, TanStack Router file-based, Query/Axios/realtime/config/contracts/MSW/Playwright/Lighthouse scaffolding, route shells, and initial docs). The detailed execution plan is at `/home/ofs/.opencode/plan/nft-marketplace-implementation-plan.md`.
+The repository contains the **F1 foundation and F2 network-mock layer**: Zod contracts, deterministic fixtures and mock DB, REST handlers, scenario controls, persistence/reset, and the MSW Socket.IO binding. Product UI flows and the later roadmap phases remain in progress. The detailed execution plan is at `/home/ofs/.opencode/plan/nft-marketplace-implementation-plan.md`.
 
 ## Setup
 
@@ -22,6 +22,12 @@ See `.env.example`. Key vars:
 - `VITE_MSW` — `on|off` (keep on for demo/deploy)
 - `VITE_MOCK_SCENARIO` — deterministic scenario id
 - `VITE_MOCK_LATENCY` — optional latency override
+- `VITE_SOCKET_PATH` — Socket.IO mock endpoint (default `/socket.io`)
+
+## Demo accounts
+
+- `ava@example.com` / `password123`
+- `leo@example.com` / `password123`
 
 ## Scripts
 
@@ -37,7 +43,19 @@ pnpm lighthouse
 
 ## Mock scenarios / reset
 
-Planned deterministic scenarios (see plan): `happy-path`, `empty`, `slow-out-of-order`, `network-flaky`, `session-expired`, `signup-conflict`, `coupon-invalid`, `price-changed`, `order-timeout-recovery`, `payment-confirmed`, `payment-refused`. Scenario selection/reset will be exposed through config and demo controls during implementation; mock persistence reset restores a known state.
+Select a scenario with `VITE_MOCK_SCENARIO=<id>` or `?scenario=<id>`. The query parameter takes priority; the selected scenario is persisted for refresh. Switching or resetting a scenario reseeds its deterministic mock database.
+
+Available scenarios: `happy-path`, `empty`, `slow-out-of-order`, `network-flaky`, `session-expired`, `signup-conflict`, `coupon-invalid`, `price-changed`, `order-timeout-recovery`, `payment-confirmed`, and `payment-refused`. `network-flaky` drops every second cart read and returns HTTP 503 on every third catalog read; `order-timeout-recovery` drops the first order response after persisting the pending order.
+
+Control endpoints are served by MSW for local development and E2E use:
+
+- `GET /api/__mock/status` — active scenario, seed counts, socket clients, and event versions.
+- `POST /api/__mock/reset` with optional `{ "scenario": "happy-path" }` — reset the current or named scenario.
+- `POST /api/__mock/scenario` with `{ "scenario": "price-changed" }` — switch scenario and reseed.
+- `POST /api/__mock/session/expire` — expire active sessions.
+- `POST /api/__mock/events/nft-updated` and `/api/__mock/events/order-updated` — mutate mock state and emit the matching event.
+
+These controls are API-based; there is no scenario panel in the UI yet. `pnpm test:e2e` enables a test-only socket harness in its build so Playwright exercises the real `socket.io-client` against the MSW binding.
 
 ## Architecture
 

@@ -6,22 +6,41 @@ function randomId(prefix: string) {
   return `${prefix}_${Math.random().toString(36).slice(2, 12)}`
 }
 
+let fallbackGuestId: string | null = null
+
 export function getOrCreateGuestId() {
-  const existing = localStorage.getItem(GUEST_ID_KEY)
-  if (existing) return existing
-  const id = randomId('guest')
-  localStorage.setItem(GUEST_ID_KEY, id)
-  return id
+  try {
+    const existing = localStorage.getItem(GUEST_ID_KEY)
+    if (existing) return existing
+    const id = randomId('guest')
+    localStorage.setItem(GUEST_ID_KEY, id)
+    return id
+  } catch {
+    if (!fallbackGuestId) fallbackGuestId = randomId('guest')
+    return fallbackGuestId
+  }
 }
 
 export function getAuthToken() {
-  return localStorage.getItem(AUTH_TOKEN_KEY)
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY)
+  } catch {
+    return null
+  }
 }
 
 export function setAuthToken(token: string) {
-  localStorage.setItem(AUTH_TOKEN_KEY, token)
+  try {
+    localStorage.setItem(AUTH_TOKEN_KEY, token)
+  } catch {
+    // Session still works in-memory for the current page lifecycle.
+  }
 }
 
 export function clearAuthToken() {
-  localStorage.removeItem(AUTH_TOKEN_KEY)
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY)
+  } catch {
+    // Ignore storage errors.
+  }
 }
