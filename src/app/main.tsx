@@ -1,0 +1,29 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import '@/app/globals.css'
+import { AppProviders } from '@/app/providers'
+import { router } from '@/app/router'
+import { env } from '@/shared/config/env'
+import { createAppQueryClient } from '@/shared/query/query-client'
+
+const queryClient = createAppQueryClient()
+
+async function enableMocks() {
+  if (!env.mswEnabled) return
+  const { worker } = await import('@/mocks/browser')
+  await worker.start({
+    onUnhandledRequest: 'bypass',
+    serviceWorker: { url: '/mockServiceWorker.js' },
+  })
+}
+
+async function bootstrap() {
+  await enableMocks()
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <AppProviders router={router} queryClient={queryClient} />
+    </StrictMode>,
+  )
+}
+
+void bootstrap()
