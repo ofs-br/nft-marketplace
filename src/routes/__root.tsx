@@ -39,7 +39,7 @@ function RootLayout() {
       />
       <main
         id="main-content"
-        className="mx-auto w-full max-w-300 px-page-margin py-gutter-xl"
+        className="mx-auto w-full max-w-kurio px-page-margin py-gutter-xl"
       >
         <Outlet />
       </main>

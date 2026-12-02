@@ -92,7 +92,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-outline bg-background">
-      <div className="mx-auto flex h-16 max-w-300 items-center justify-between gap-gutter-lg px-page-margin">
+      <div className="mx-auto flex h-16 max-w-kurio items-center justify-between gap-gutter-lg px-page-margin">
         <Text asChild variant="title-lg">
           <a
             href={brandHref}
@@ -135,12 +135,13 @@ export function Header({
             >
               <ShoppingCart size={20} strokeWidth={1.6} aria-hidden="true" />
               {cartCount > 0 ? (
-                <span
-                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary font-sans text-[12px] font-semibold leading-4 text-primary-foreground tabular-nums"
-                  aria-hidden="true"
+                <Text
+                  asChild
+                  variant="caption"
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground tabular-nums"
                 >
-                  {cartCount > 99 ? "99+" : cartCount}
-                </span>
+                  <span aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>
+                </Text>
               ) : null}
             </a>
           </Button>
