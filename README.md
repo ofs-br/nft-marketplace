@@ -24,6 +24,17 @@ See `.env.example`. Key vars:
 - `VITE_MOCK_LATENCY` — optional latency override
 - `VITE_SOCKET_PATH` — Socket.IO mock endpoint (default `/socket.io`)
 
+## Kurio design tokens
+
+The application uses the Kurio dark design system: espresso surfaces, copper
+primary actions, warm ivory text, and Roboto Mono for the main interface.
+Roboto Mono and Inter are loaded from Google Fonts in `index.html`. The
+semantic shadcn tokens are mapped in `src/app/globals.css`, and typography is
+available through `Text` in `src/shared/ui/text.tsx` with the variants
+`display-lg`, `display-sm`, `headline-lg`, `headline-md`, `title-lg`,
+`title-md`, `body-lg`, `body-md`, `label-lg`, `label-md`, `label-sm`, and
+`caption`.
+
 ## Demo accounts
 
 - `ava@example.com` / `password123`
