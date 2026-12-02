@@ -8,6 +8,20 @@ This document captures implementation decisions and contracts for the challenge.
 - **Mock rule:** all simulated behavior is implemented at the network layer (MSW handlers + Socket.IO-compatible mock binding). No mock data/business-rule shortcuts in components, hooks, or Axios.
 - **Domain rules:** ETH values are decimal strings; quantities are integers; API quote is the source for final checkout; order creation is idempotent; data is isolated by user/session.
 
+## Design system foundation
+
+- The Kurio palette replaces the default shadcn zinc/purple tokens in
+  `src/app/globals.css`. Semantic names (`background`, `primary`, `muted`,
+  `border`, `ring`, and related foreground tokens) remain stable so existing
+  primitives do not need a parallel color API.
+- Roboto Mono and Inter are loaded from Google Fonts using preconnect links in
+  `index.html`. Roboto Mono is the primary interface family; Inter is reserved
+  for compact captions.
+- `src/shared/ui/text.tsx` exposes the Kurio type scale through
+  `tailwind-variants`. It supports display, headline, title, body, label, and
+  caption variants plus semantic tones. `asChild` preserves accessible element
+  choice when composing links or headings.
+
 ## Project structure
 
 Feature/domain-first layout:
