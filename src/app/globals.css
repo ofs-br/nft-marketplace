@@ -69,6 +69,15 @@
   --color-error-foreground: var(--error-foreground);
   --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-page-margin: 24px;
+  --spacing-section: 48px;
+  --transition-duration-state-change: 120ms;
+  --ease-state-change: ease-out;
   --radius-sm: 4px;
   --radius-md: var(--radius);
   --radius-lg: 12px;
