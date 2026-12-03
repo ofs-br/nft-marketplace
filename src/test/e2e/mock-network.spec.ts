@@ -124,7 +124,7 @@ test('REST handlers return contract-shaped data and isolate authenticated users'
   })
 
   expect(result.catalog.status).toBe(200)
-  expect(result.catalog.body.total).toBe(11)
+  expect(result.catalog.body.total).toBe(12)
   expect(result.catalog.body.items[0].priceEth).toMatch(/^\d+(\.\d+)?$/)
   expect(result.invalidCatalog.status).toBe(400)
   expect(result.invalidCatalog.body.error.code).toBe('VALIDATION_ERROR')
@@ -234,10 +234,10 @@ test('cart quote uses decimal strings and order creation is idempotent and user-
 
   expect(result.addedCart.items).toHaveLength(1)
   expect(result.quote).toMatchObject({
-    subtotalEth: '1.7',
-    discountEth: '0.17',
+    subtotalEth: '2.38',
+    discountEth: '0.238',
     networkFeeEth: '0.0025',
-    totalEth: '1.5325',
+    totalEth: '2.1445',
     currency: 'ETH',
   })
   expect(result.firstOrder.status).toBe(201)

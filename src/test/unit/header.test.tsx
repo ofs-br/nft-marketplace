@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Header, type HeaderNavItem } from '../../components/header'
+import { Header, type HeaderNavItem } from '@/app/components/header'
 
 const navItems: HeaderNavItem[] = [
   { id: 'home', label: 'Início', href: '/' },

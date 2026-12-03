@@ -1,4 +1,4 @@
-import type { NftStatus } from '@/shared/contracts/catalog'
+import type { CatalogNetwork, NftStatus } from '@/shared/contracts/catalog'
 import type { OrderStatus } from '@/shared/contracts/events'
 import type { CheckoutWallet } from '@/shared/contracts/orders'
 import type { QuoteCouponStatus } from '@/shared/contracts/quote'
@@ -28,11 +28,13 @@ export interface NftRecord {
   description: string
   collection: string
   category: string
+  network: CatalogNetwork
   imageUrl: string
   gallery: string[]
   status: NftStatus
   createdAt: string
   popularity: number
+  destaque: boolean
 }
 
 export interface EditionRecord {

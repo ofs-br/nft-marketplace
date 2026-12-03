@@ -29,3 +29,15 @@ export function isEthString(value: string): boolean {
 export function formatEth(value: EthString): string {
   return new Decimal(value).toFixed()
 }
+
+// Slider steps are integer cents; ETH stays a decimal string everywhere else.
+export function ethToCents(value: EthString): number {
+  const cents = new Decimal(value).times(100).toInteger().toNumber()
+  if (!Number.isSafeInteger(cents) || cents < 0) throw new Error('Invalid ETH value')
+  return cents
+}
+
+export function centsToEth(cents: number): EthString {
+  if (!Number.isSafeInteger(cents) || cents < 0) throw new Error('Invalid cents value')
+  return new Decimal(cents).dividedBy(100).toFixed(2)
+}

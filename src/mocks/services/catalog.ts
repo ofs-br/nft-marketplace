@@ -5,7 +5,7 @@ import { getDb } from '@/mocks/db/store'
 import { notFound } from '@/mocks/lib/errors'
 import type { EditionRecord, NftRecord } from '@/mocks/db/types'
 
-export const CATALOG_PAGE_SIZE = 6
+export const CATALOG_PAGE_SIZE = 9
 
 export function listEditions(nftId: string): EditionRecord[] {
   return Object.values(getDb().editions).filter((edition) => edition.nftId === nftId)
@@ -33,11 +33,13 @@ export function summarize(nft: NftRecord): NftSummary {
     description: nft.description,
     collection: nft.collection,
     category: nft.category,
+    network: nft.network,
     imageUrl: nft.imageUrl,
     status,
     createdAt: nft.createdAt,
     priceEth: priceEth ?? '0',
     availableQty,
+    destaque: nft.destaque,
   }
 }
 
@@ -96,6 +98,7 @@ export function listCatalog(search: CatalogSearchNormalized): NftSummary[] {
     .filter((nft) => matchesQuery(nft, search.q))
     .filter((nft) => !search.categories || search.categories.includes(nft.category))
     .filter((nft) => !search.collections || search.collections.includes(nft.collection))
+    .filter((nft) => !search.networks || search.networks.includes(nft.network))
     .map((nft) => summarize(nft))
     .filter((nft) => !selectedStatuses || selectedStatuses.includes(nft.status))
     .filter((nft) => {
@@ -121,26 +124,47 @@ export function listCatalog(search: CatalogSearchNormalized): NftSummary[] {
     })
 }
 
-export function paginateCatalog(items: NftSummary[], page: number) {
+export function paginateCatalog(items: NftSummary[], page: number, pageSize = CATALOG_PAGE_SIZE) {
+  const safePageSize = Number.isInteger(pageSize) && pageSize > 0 ? pageSize : CATALOG_PAGE_SIZE
   const total = items.length
-  const totalPages = Math.ceil(total / CATALOG_PAGE_SIZE)
+  const totalPages = Math.ceil(total / safePageSize)
   const safePage = totalPages === 0 ? 1 : Math.min(page, totalPages)
-  const start = (safePage - 1) * CATALOG_PAGE_SIZE
+  const start = (safePage - 1) * safePageSize
   return {
-    items: items.slice(start, start + CATALOG_PAGE_SIZE),
+    items: items.slice(start, start + safePageSize),
     page: safePage,
-    pageSize: CATALOG_PAGE_SIZE,
+    pageSize: safePageSize,
     total,
     totalPages,
   }
 }
 
+function toFacetCounts(values: string[]) {
+  const counts = new Map<string, number>()
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+  return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([value, count]) => ({ value, count }))
+}
+
 export function catalogFacets() {
   const db = getDb()
-  const visible = Object.values(db.nfts).filter((nft) => nft.status !== 'draft' && nft.status !== 'archived')
+  const visible = Object.values(db.nfts)
+    .filter((nft) => nft.status !== 'draft' && nft.status !== 'archived')
+    .map((nft) => summarize(nft))
+  const allStatuses = Object.values(db.nfts).map((nft) => summarize(nft).status)
+  const prices = visible.map((nft) => nft.priceEth)
+  const min = prices.reduce((lowest, price) => (compareEth(price, lowest) < 0 ? price : lowest), prices[0] ?? '0')
+  const max = prices.reduce((highest, price) => (compareEth(price, highest) > 0 ? price : highest), prices[0] ?? '0')
+
   return {
     categories: [...new Set(visible.map((nft) => nft.category))].sort(),
     collections: [...new Set(visible.map((nft) => nft.collection))].sort(),
-    statuses: [...new Set(Object.values(db.nfts).map((nft) => nft.status))].sort(),
+    networks: [...new Set(visible.map((nft) => nft.network))].sort(),
+    statuses: [...new Set(allStatuses)].sort(),
+    categoryCounts: toFacetCounts(visible.map((nft) => nft.category)),
+    collectionCounts: toFacetCounts(visible.map((nft) => nft.collection)),
+    networkCounts: toFacetCounts(visible.map((nft) => nft.network)) as Array<{ value: NftSummary['network']; count: number }>,
+    statusCounts: toFacetCounts(allStatuses),
+    priceRange: { min, max },
+    total: visible.length,
   }
 }

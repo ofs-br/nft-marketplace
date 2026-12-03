@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Text } from './text'
-import { textVariants } from './text-variants'
+import { Text } from '@/components/ui/text'
+import { textVariants } from '@/components/ui/text-variants'
 
 describe('textVariants', () => {
   it('maps display typography to the Kurio scale', () => {

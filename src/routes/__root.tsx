@@ -5,7 +5,7 @@ import {
   useNavigate,
   useRouterState,
 } from "@tanstack/react-router";
-import { Header, type HeaderNavItem } from "@/components/header";
+import { Header, type HeaderNavItem } from "@/app/components/header";
 import type { RouterAppContext } from "@/app/router";
 
 const headerNavItems: HeaderNavItem[] = [
