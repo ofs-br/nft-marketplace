@@ -97,7 +97,7 @@ export function Header({
           <a
             href={brandHref}
             className="flex items-center gap-gutter-sm rounded text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            aria-label="Kurio início"
+            aria-label="KURIO início"
           >
             {/* <span className="inline-block h-3 w-3 rounded-full bg-primary" aria-hidden="true" /> */}
             <span className="tracking-tight">KURIO</span>
@@ -135,13 +135,12 @@ export function Header({
             >
               <ShoppingCart size={20} strokeWidth={1.6} aria-hidden="true" />
               {cartCount > 0 ? (
-                <Text
-                  asChild
-                  variant="caption"
-                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground tabular-nums"
+                <span
+                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary font-sans text-[12px] font-semibold leading-4 text-primary-foreground tabular-nums"
+                  aria-hidden="true"
                 >
-                  <span aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>
-                </Text>
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
               ) : null}
             </a>
           </Button>

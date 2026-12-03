@@ -10,6 +10,10 @@ This document captures implementation decisions and contracts for the challenge.
 
 ## Design system foundation
 
+- The home marketplace uses independent desktop and mobile composition shells while sharing catalog contracts, TanStack Query data, URL search state and favorite mutations. Desktop exposes Pencil-style collection, price and network filters; mobile follows the Pencil reference with search, tabs, a two-column grid and bottom navigation.
+- NFT card imagery is resolved from `src/assets/ntfs/NFT Artwork 01.png` through `NFT Artwork 12.png`. The mock catalog keeps image URLs as transport-safe fallback values, while the UI maps each stable NFT id to its bundled local asset.
+- The catalog mock classifies artworks with Pencil-aligned collections/categories and `Ethereum`, `Polygon`, or `Solana` networks. Network filtering is part of the typed URL/API contract, never local component state.
+
 - The Kurio palette replaces the default shadcn zinc/purple tokens in
   `src/app/globals.css`. Semantic names (`background`, `primary`, `muted`,
   `border`, `ring`, and related foreground tokens) remain stable so existing
@@ -56,16 +60,16 @@ Zod schemas in `src/shared/contracts` are the contract source; TS types are infe
 
 REST resources (minimum):
 
-| Resource | Operations |
-|---|---|
-| Session/account | Signup, login, session, logout, expiration |
-| NFTs | List with search/filters/sort/pagination, detail by id |
-| Favorites | List, add, remove |
-| Cart | Get, add/update/remove items |
-| Quote | Validate coupon, availability, discount, fees, total (`version`, `expiresAt`) |
-| Orders | Idempotent create, get status/receipt snapshot |
-| Profile | Get, update data/avatar, change password |
-| Wallets | List, create, update |
+| Resource        | Operations                                                                    |
+| --------------- | ----------------------------------------------------------------------------- |
+| Session/account | Signup, login, session, logout, expiration                                    |
+| NFTs            | List with search/filters/sort/pagination, detail by id                        |
+| Favorites       | List, add, remove                                                             |
+| Cart            | Get, add/update/remove items                                                  |
+| Quote           | Validate coupon, availability, discount, fees, total (`version`, `expiresAt`) |
+| Orders          | Idempotent create, get status/receipt snapshot                                |
+| Profile         | Get, update data/avatar, change password                                      |
+| Wallets         | List, create, update                                                          |
 
 Error envelope:
 

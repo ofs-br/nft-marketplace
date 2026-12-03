@@ -4,6 +4,8 @@ Boilerplate/implementation workspace for the [challenge spec](./CHALLENGE.md), f
 
 ## Status
 
+The home marketplace follows the Pencil desktop/mobile layouts: a persistent desktop filter rail and three-column grid, plus a mobile search, tabs, two-column grid, favorite control and bottom navigation. NFT artwork assets are bundled under `src/assets/ntfs`.
+
 The repository contains the **F1 foundation and F2 network-mock layer**: Zod contracts, deterministic fixtures and mock DB, REST handlers, scenario controls, persistence/reset, and the MSW Socket.IO binding. Product UI flows and the later roadmap phases remain in progress. The detailed execution plan is at `/home/ofs/.opencode/plan/nft-marketplace-implementation-plan.md`.
 
 ## Setup

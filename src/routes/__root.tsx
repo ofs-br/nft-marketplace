@@ -27,19 +27,22 @@ function RootLayout() {
     select: (state) => state.location.pathname,
   });
   const activeItem = pathname === "/" ? "home" : undefined;
+  const homeRoute = pathname === "/";
 
   return (
     <>
-      <Header
-        navItems={headerNavItems}
-        activeItem={activeItem}
-        onSearch={() => navigate({ to: "/", search: { page: 1 } })}
-        onCartClick={() => navigate({ to: "/cart" })}
-        onAuthClick={() => navigate({ to: "/login" })}
-      />
+      <div className={homeRoute ? "hidden lg:block" : undefined}>
+        <Header
+          navItems={headerNavItems}
+          activeItem={activeItem}
+          onSearch={() => navigate({ to: "/", search: { page: 1 } })}
+          onCartClick={() => navigate({ to: "/cart" })}
+          onAuthClick={() => navigate({ to: "/login" })}
+        />
+      </div>
       <main
         id="main-content"
-        className="mx-auto w-full max-w-kurio px-page-margin py-gutter-xl"
+        className={homeRoute ? "mx-auto w-full max-w-kurio px-page-margin py-gutter-xl max-lg:px-4 max-lg:py-4" : "mx-auto w-full max-w-kurio px-page-margin py-gutter-xl"}
       >
         <Outlet />
       </main>
