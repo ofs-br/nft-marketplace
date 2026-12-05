@@ -43,3 +43,7 @@ CHALLENGE.md
 
 # Local isolated worktrees
 .worktrees/
+
+# Local design references (large / not for git)
+docs/design-system/
+
