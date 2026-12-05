@@ -5,22 +5,22 @@ export const buttonVariants = tv({
   variants: {
     variant: {
       primary:
-        'gap-2 rounded bg-primary px-6 py-3 text-[15px] font-bold leading-5 text-primary-foreground hover:bg-[#DD9A5F] active:bg-[#C47B3E]',
+        'gap-2 rounded-sm bg-primary px-6 py-3 text-label-lg font-bold text-primary-foreground hover:bg-accent active:bg-accent-active',
       'with-icon':
-        'gap-2 rounded bg-primary px-4 py-2.5 text-[14px] font-medium leading-[18px] text-primary-foreground hover:bg-[#DD9A5F] active:bg-[#C47B3E]',
-      icon: 'h-10 w-10 rounded bg-surface-card border border-outline text-foreground hover:bg-surface-raised hover:border-outline-variant',
+        'gap-2 rounded-sm bg-primary px-4 py-2.5 text-label-md font-medium text-primary-foreground hover:bg-accent active:bg-accent-active',
+      icon: 'h-control w-control rounded-sm bg-surface-card border border-outline text-foreground hover:bg-surface-raised hover:border-outline-variant',
       outline:
-        'gap-2 rounded border border-outline bg-transparent px-4 py-2.5 text-[14px] font-medium leading-[18px] text-foreground hover:bg-surface-raised hover:border-outline-variant',
+        'gap-2 rounded-sm border border-outline bg-transparent px-4 py-2.5 text-label-md font-medium text-foreground hover:bg-surface-raised hover:border-outline-variant',
       ghost:
-        'gap-2 rounded bg-transparent px-4 py-2.5 text-[14px] font-medium leading-[18px] text-text-secondary hover:bg-surface-card hover:text-foreground',
+        'gap-2 rounded-sm bg-transparent px-4 py-2.5 text-label-md font-medium text-text-secondary hover:bg-surface-card hover:text-foreground',
       default:
-        'gap-2 rounded bg-primary px-6 py-3 text-[15px] font-bold leading-5 text-primary-foreground hover:bg-[#DD9A5F] active:bg-[#C47B3E]',
+        'gap-2 rounded-sm bg-primary px-6 py-3 text-label-lg font-bold text-primary-foreground hover:bg-accent active:bg-accent-active',
     },
     size: {
       default: '',
-      sm: 'px-3 py-2 text-[12px] leading-4',
-      lg: 'px-8 py-3.5 text-[15px] leading-5',
-      icon: 'h-10 w-10 p-0',
+      sm: 'px-3 py-2 text-label-sm',
+      lg: 'px-8 py-3.5 text-label-lg',
+      icon: 'h-control w-control p-0',
     },
   },
   defaultVariants: {

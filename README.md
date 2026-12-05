@@ -1,12 +1,12 @@
 # NFT Marketplace — Frontend Challenge
 
-Boilerplate/implementation workspace for the [challenge spec](./CHALLENGE.md), following the required stack: React, TypeScript, TanStack Router, TanStack Query, Axios, REST, Socket.IO, Tailwind CSS, shadcn/ui, MSW, Playwright, and Lighthouse.
+Boilerplate/implementation workspace for the [challenge spec](./docs/challenge.md), following the required stack: React, TypeScript, TanStack Router, TanStack Query, Axios, REST, Socket.IO, Tailwind CSS, shadcn/ui, MSW, Playwright, and Lighthouse.
 
 ## Status
 
 The home marketplace follows the Pencil desktop/mobile layouts: a persistent desktop filter rail and three-column grid, plus a mobile search, tabs, two-column grid, favorite control and bottom navigation. NFT artwork assets are bundled under `src/assets/ntfs`.
 
-The repository contains the **F1 foundation and F2 network-mock layer**: Zod contracts, deterministic fixtures and mock DB, REST handlers, scenario controls, persistence/reset, and the MSW Socket.IO binding. Product UI flows and the later roadmap phases remain in progress. The detailed execution plan is at `/home/ofs/.opencode/plan/nft-marketplace-implementation-plan.md`.
+The repository contains the **F1 foundation and F2 network-mock layer**: Zod contracts, deterministic fixtures and mock DB, REST handlers, scenario controls, persistence/reset, and the MSW Socket.IO binding. The signup modal (header/mobile entry, shadcn dialog, RHF + Zod validation, MSW conflict handling and auto-login with persisted session) is also implemented. The login form, social OAuth and the later roadmap phases remain in progress. The detailed execution plan is at `/home/ofs/.opencode/plan/nft-marketplace-implementation-plan.md`.
 
 ## Setup
 
@@ -32,7 +32,7 @@ The application uses the Kurio dark design system: espresso surfaces, copper
 primary actions, warm ivory text, and Roboto Mono for the main interface.
 Roboto Mono and Inter are loaded from Google Fonts in `index.html`. The
 semantic shadcn tokens are mapped in `src/app/globals.css`, and typography is
-available through `Text` in `src/shared/ui/text.tsx` with the variants
+available through `Text` in `src/components/ui/text.tsx` with the variants
 `display-lg`, `display-sm`, `headline-lg`, `headline-md`, `title-lg`,
 `title-md`, `body-lg`, `body-md`, `label-lg`, `label-md`, `label-sm`, and
 `caption`.
@@ -72,7 +72,7 @@ These controls are API-based; there is no scenario panel in the UI yet. `pnpm te
 
 ## Architecture
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for contracts, session/cart policy, cache strategy, REST/Socket reconciliation, limitations, and Figma deviations.
+See [docs/architecture.md](./docs/architecture.md) for contracts, session/cart policy, cache strategy, REST/Socket reconciliation, limitations, and design deviations.
 
 ## Deploy
 

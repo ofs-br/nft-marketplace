@@ -16,9 +16,9 @@ function LoginPage() {
   const redirect = getSafeInternalRedirect(search.redirect, '/')
   return (
     <section className="space-y-3">
-      <h1 className="text-2xl font-semibold">Login</h1>
+      <h1 className="text-headline-sm font-semibold">Login</h1>
       <p className="text-muted-foreground">Login scaffold. Session, validation, and redirect-back flow will be implemented.</p>
-      <p className="text-xs text-muted-foreground">Safe redirect target: {redirect}</p>
+      <p className="text-label-sm text-muted-foreground">Safe redirect target: {redirect}</p>
     </section>
   )
 }

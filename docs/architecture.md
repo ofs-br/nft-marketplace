@@ -23,8 +23,27 @@ This document captures implementation decisions and contracts for the challenge.
   for compact captions.
 - `src/components/ui/text.tsx` exposes the Kurio type scale through
   `tailwind-variants`. It supports display, headline, title, body, label, and
-  caption variants plus semantic tones. `asChild` preserves accessible element
-  choice when composing links or headings.
+  caption variants plus semantic tones and maps to the `--text-*` tokens.
+  `asChild` preserves accessible element choice when composing links or
+  headings.
+- shadcn/ui primitives must live in `src/components/ui`. The aliases in
+  `components.json` point there (`components` → `@/components`, `ui` →
+  `@/components/ui`); do not install primitives into another folder.
+- **Design tokens:** UI code must not hardcode Tailwind values for height,
+  width, border radius or typography. Use the named tokens declared in
+  `src/app/globals.css` (`h-control`, `max-w-auth`, `rounded-control`,
+  `text-body-sm`, `aspect-nft-card`, etc.). When a value is missing, add a
+  semantic token to the matching Tailwind v4 namespace and reuse it:
+  `--spacing-*` for height/width, `--container-*` for `max-w-*`,
+  `--radius-*` for borders, `--text-*` for font size/line-height, plus
+  `--aspect-*`, `--leading-*` and `--tracking-*`.
+- Arbitrary bracket values for those properties are not allowed. Calculated
+  values must reference tokens (for example
+  `max-h-[calc(100dvh-var(--spacing-gutter-xl))]`). Colors and fonts follow the
+  same rule: use semantic tokens (`bg-card`, `text-text-secondary`,
+  `font-mono`). Do not add hex/rgb literals or gradients outside
+  `globals.css`; gradients, shadows and border widths live there as CSS
+  variables.
 
 ## Project structure
 
@@ -121,6 +140,18 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 - Cart is available to visitors and merged/preserved on auth. Guest scope uses persisted `guestId`; authenticated scope uses `userId`.
 - Order create uses idempotency key persisted per checkout attempt fingerprint; same key+payload recovers same order, different payload conflicts.
 
+## Signup modal and auth entry (F3)
+
+- `AuthDialogProvider` owns the global auth dialog state and restores focus to the element that opened it. The header `Entrar` button opens the dialog on the **Criar conta** tab, matching the selected Pencil frame. On mobile home, the bottom navigation profile action opens the same dialog.
+- The dialog is built with shadcn `Dialog`, `Tabs`, `Form`, `Input`, `Label` and `Button` primitives. It uses `max-w-auth` (500px) and `sm:min-h-auth-dialog` (656px) on desktop, becomes fluid below that width with a `var(--spacing-gutter-xl)` side gutter on mobile, grows with validation errors instead of forcing an internal scroll, keeps the decorative `h-auth-footer` primary footer and uses `bg-card`/`--radius` for the Pencil surface. Toast feedback is anchored to the bottom-right.
+- **Criar conta** is implemented; the **Entrar** tab is a placeholder for the next auth task. Google/Facebook buttons keep the Pencil layout and show an accessible Sonner toast explaining that the provider is not available yet — they never fake a session.
+- `SignupForm` uses `react-hook-form` + `@hookform/resolvers` + Zod. The form schema extends `signupRequestSchema` with password confirmation and localized messages. The API payload still contains only `name`, `email` and `password`.
+- Validation chain: client Zod → `signupRequestSchema.parse` in `auth-client` → MSW handler validation → email conflict (`409 CONFLICT`/`EMAIL_TAKEN`) → `authResponseSchema` response validation. `ApiError.details` are mapped back to form fields; transient failures show a general retry message.
+- Successful signup already returns a session. The mutation stores the bearer token, writes `queryKeys.auth.session()` (`user` + `expiresAt`), invalidates private cart/quote/favorites/orders queries, closes the dialog and shows a success toast. The header then renders **Sair**, and the session survives refresh through `GET /auth/session`.
+- `useAuthSession` returns `null` without a stored token and clears an expired token on `401`. `useLogout` clears local state even if the server logout fails, then removes private queries.
+- `/signup` reuses the same form for direct access; a successful signup there returns to the marketplace. `src/routes/__root.tsx` no longer redirects the header action to `/login`.
+- Pencil token mapping: `#241612` → `--card`, `#3f2319` → `--border`/`--input`/`--outline`, `#d28a4c` → `--primary`, `#e89b55` → `--accent`, `#c47b3e` → `--accent-active`, `#b39463` → `--secondary`, `#cfb28c` → `--text-secondary`, and `#f7f3ec` → `--foreground`. Gradients, the 3px slider border and the inset card border live as CSS variables in `globals.css`; feature code references them instead of repeating literals.
+
 ## F2 network mock implementation
 
 - Zod contracts under `src/shared/contracts` are used at REST handler boundaries; mock fixtures provide 12 NFTs and two demo users. Archived/draft NFTs are seeded but hidden from the default catalog listing.
@@ -132,6 +163,6 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 
 ## Limitations / deviations
 
-- F1 and F2 network infrastructure are implemented. Auth UI, full product flows, visual fidelity, full E2E coverage, Lighthouse evidence, and deploy remain pending in later phases.
+- F1 and F2 network infrastructure are implemented. The signup modal, session hydration and minimal logout are implemented; the login form, social OAuth, full product flows, complete E2E coverage, Lighthouse evidence and deploy remain pending in later phases.
 - Socket.IO mock limitation: only WebSocket transport is supported by the binding path; rooms/namespaces are not modeled. This is sufficient for the current two event types, with user scoping performed in the mock registry.
 - Fonts/assets from Figma must be added locally when implementing UI; any substitution will be recorded here.

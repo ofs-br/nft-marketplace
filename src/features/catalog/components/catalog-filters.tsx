@@ -54,7 +54,7 @@ export function CatalogFilters({ search, facets, onChange, onClear, variant = 'd
   }
 
   const shellClass = variant === 'desktop'
-    ? 'space-y-10 bg-[#241612] p-5'
+    ? 'space-y-10 bg-card p-5'
     : 'space-y-8'
 
   return (
@@ -67,7 +67,7 @@ export function CatalogFilters({ search, facets, onChange, onClear, variant = 'd
       />
 
       <section className="space-y-3" aria-label="Faixa de preço">
-        <h3 className="font-mono text-[18px] font-bold leading-4 text-[#f5f1eb]">Faixa de preço</h3>
+        <h3 className="font-mono text-title-tight font-bold text-foreground">Faixa de preço</h3>
         <div className="space-y-3 pl-3">
           <Slider
             min={minCents}
@@ -78,13 +78,13 @@ export function CatalogFilters({ search, facets, onChange, onClear, variant = 'd
             thumbLabels={['Preço mínimo em ETH', 'Preço máximo em ETH']}
             onValueChange={(values) => setDraftRange(clampRange(values, minCents, maxCents))}
           />
-          <p className="font-mono text-[15px] font-normal leading-5 text-[#f5f1eb]">
+          <p className="font-mono text-label-lg font-normal text-foreground">
             Preço: {formatCents(range[0])} - {formatCents(range[1])} ETH
           </p>
           <Button
             type="button"
             size="sm"
-            className="h-9 rounded-md px-3 text-[16px] font-bold leading-5 text-[#140d0a]"
+            className="h-control-sm rounded-md px-3 text-body-lg font-bold leading-5 text-primary-foreground"
             onClick={applyRange}
           >
             Aplicar
@@ -103,7 +103,7 @@ export function CatalogFilters({ search, facets, onChange, onClear, variant = 'd
         type="button"
         variant="ghost"
         size="sm"
-        className="px-0 text-[#cfb28c] hover:text-[#f5f1eb]"
+        className="px-0 text-text-secondary hover:text-foreground"
         onClick={() => { onClear(); setDraftRange(null) }}
       >
         Limpar filtros
@@ -117,14 +117,14 @@ type FilterValue = { value: string; label: string; count?: number }
 function FilterGroup({ title, values, selected, onToggle }: { title: string; values: FilterValue[]; selected: string[]; onToggle: (value: string) => void }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="font-mono text-[18px] font-bold leading-4 text-[#f5f1eb]">{title}</legend>
+      <legend className="font-mono text-title-tight font-bold text-foreground">{title}</legend>
       <div className="space-y-0 pl-3">
         {values.map((item) => {
           const isSelected = selected.includes(item.value)
           return (
             <label
               key={item.value}
-              className="flex min-h-10 cursor-pointer items-center justify-between gap-4 rounded-sm font-mono text-[15px] leading-10 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#e89b55]"
+              className="flex min-h-control cursor-pointer items-center justify-between gap-4 rounded-sm font-mono text-label-lg leading-10 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
             >
               <span className="flex items-center gap-3">
                 <input
@@ -133,10 +133,10 @@ function FilterGroup({ title, values, selected, onToggle }: { title: string; val
                   onChange={() => onToggle(item.value)}
                   className="sr-only"
                 />
-                <span className={isSelected ? 'text-[#e89b55]' : 'text-[#cfb28c]'}>{item.label}</span>
+                <span className={isSelected ? 'text-accent' : 'text-text-secondary'}>{item.label}</span>
               </span>
               {typeof item.count === 'number' ? (
-                <span className={isSelected ? 'text-[15px] font-bold text-[#e89b55]' : 'text-[15px] font-normal text-[#cfb28c]'}>
+                <span className={isSelected ? 'text-label-lg font-bold text-accent' : 'text-label-lg font-normal text-text-secondary'}>
                   ({item.count})
                 </span>
               ) : null}

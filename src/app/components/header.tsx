@@ -92,14 +92,14 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 w-full border-b border-outline bg-background">
-      <div className="mx-auto flex h-16 max-w-kurio items-center justify-between gap-gutter-lg px-page-margin">
+      <div className="mx-auto flex h-header max-w-kurio items-center justify-between gap-gutter-lg px-page-margin">
         <Text asChild variant="title-lg">
           <a
             href={brandHref}
-            className="flex items-center gap-gutter-sm rounded text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="flex items-center gap-gutter-sm rounded-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label="KURIO início"
           >
-            {/* <span className="inline-block h-3 w-3 rounded-full bg-primary" aria-hidden="true" /> */}
+            {/* <span className="inline-block h-icon-2xs w-icon-2xs rounded-full bg-primary" aria-hidden="true" /> */}
             <span className="tracking-tight">KURIO</span>
           </a>
         </Text>
@@ -136,7 +136,7 @@ export function Header({
               <ShoppingCart size={20} strokeWidth={1.6} aria-hidden="true" />
               {cartCount > 0 ? (
                 <span
-                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary font-sans text-[12px] font-semibold leading-4 text-primary-foreground tabular-nums"
+                  className="absolute -right-1.5 -top-1.5 flex h-icon-sm w-icon-sm items-center justify-center rounded-full bg-primary font-sans text-label-sm font-semibold text-primary-foreground tabular-nums"
                   aria-hidden="true"
                 >
                   {cartCount > 99 ? "99+" : cartCount}

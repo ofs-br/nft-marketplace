@@ -15,14 +15,14 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
         className={cn('relative flex w-full touch-none select-none items-center py-2', className)}
         {...props}
       >
-        <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden rounded-full bg-[#55321f]">
-          <SliderPrimitive.Range className="absolute h-full bg-[#d28a4c]" />
+        <SliderPrimitive.Track className="relative h-hairline w-full grow overflow-hidden rounded-full bg-outline-variant">
+          <SliderPrimitive.Range className="absolute h-full bg-primary" />
         </SliderPrimitive.Track>
         {values.map((_, index) => (
           <SliderPrimitive.Thumb
             key={index}
             aria-label={thumbLabels[index] ?? `Valor ${index + 1}`}
-            className="block h-[15px] w-[15px] rounded-full border-[3px] border-[#140d0a] bg-[#d28a4c] shadow-[0_0_0_6px_rgba(20,13,10,0)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e89b55] focus-visible:ring-offset-2 focus-visible:ring-offset-[#241612] disabled:pointer-events-none disabled:opacity-50"
+            className="block h-slider-thumb w-slider-thumb rounded-full border-(length:--border-width-thick) border-background bg-primary shadow-[0_0_0_6px_transparent] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderPrimitive.Root>

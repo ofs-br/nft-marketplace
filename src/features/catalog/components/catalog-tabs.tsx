@@ -10,7 +10,7 @@ const tabs: Array<{ value: CatalogSort | undefined; label: string }> = [
 export function CatalogTabs({ sort, onChange, variant = 'desktop' }: { sort?: CatalogSort; onChange: (sort?: CatalogSort) => void; variant?: 'desktop' | 'mobile' }) {
   return (
     <div
-      className={cn('flex overflow-x-auto', variant === 'desktop' ? 'gap-5 border-b border-[#55321f] pb-2' : 'gap-4 pb-1')}
+      className={cn('flex overflow-x-auto', variant === 'desktop' ? 'gap-5 border-b border-outline-variant pb-2' : 'gap-4 pb-1')}
       role="tablist"
       aria-label="Filtrar catálogo"
     >
@@ -25,10 +25,10 @@ export function CatalogTabs({ sort, onChange, variant = 'desktop' }: { sort?: Ca
             onClick={() => onChange(tab.value)}
             className={cn(
               'shrink-0 whitespace-nowrap font-mono transition-colors',
-              variant === 'desktop' ? 'pb-1 text-[15px] font-medium leading-4' : 'pb-1 text-[14px] leading-4',
+              variant === 'desktop' ? 'pb-1 text-label-lg font-medium leading-4' : 'pb-1 text-body-sm leading-4',
               selected
-                ? 'border-b-2 border-[#d28a4c] text-[#e89b55]'
-                : 'border-b-2 border-transparent text-[#f5f1eb] hover:text-[#e89b55]',
+                ? 'border-b-2 border-primary text-accent'
+                : 'border-b-2 border-transparent text-foreground hover:text-accent',
               variant === 'mobile' && selected && 'font-bold',
             )}
           >

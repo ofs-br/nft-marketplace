@@ -27,6 +27,8 @@ import { nftImage } from "@/app/lib/nft-images";
 import { CatalogFilters } from "@/features/catalog/components/catalog-filters";
 import { CatalogTabs } from "@/features/catalog/components/catalog-tabs";
 import { DesktopCatalog, MobileCatalog } from "@/features/catalog/components/catalog-section";
+import { useAuthDialog } from "@/features/auth/components/auth-dialog-context";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 
 export function DesktopHome({ search }: { search: CatalogSearch }) {
   return (
@@ -65,22 +67,22 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
     });
 
   return (
-    <div className="mx-auto max-w-[414px] space-y-4 px-6 pb-32 pt-10 lg:hidden">
+    <div className="mx-auto max-w-mobile space-y-4 px-6 pb-32 pt-10 lg:hidden">
       <form
         onSubmit={handleSubmit}
         className="flex items-center gap-2"
         role="search"
       >
-        <label className="flex h-[45px] min-w-0 flex-1 items-center gap-2 rounded-[10px] bg-[#241612] px-3">
+        <label className="flex h-control-lg min-w-0 flex-1 items-center gap-2 rounded-search bg-card px-3">
           <Search
             size={20}
-            className="shrink-0 text-[#b39463]"
+            className="shrink-0 text-secondary"
             aria-hidden="true"
           />
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent font-mono text-[14px] font-bold text-[#f5f1eb] outline-none placeholder:text-[#b39463]"
+            className="min-w-0 flex-1 bg-transparent font-mono text-body-sm font-bold text-foreground outline-none placeholder:text-secondary"
             placeholder="Explorar coleções"
             aria-label="Explorar coleções"
           />
@@ -89,7 +91,7 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
           type="button"
           aria-label="Abrir filtros"
           onClick={() => setFiltersOpen(true)}
-          className="h-[45px] w-[45px] shrink-0 rounded-[14px] bg-[linear-gradient(137.05deg,rgba(210,138,76,0.45)_0%,#d28a4c_100%)] p-0 text-[#140d0a] hover:bg-[linear-gradient(137.05deg,rgba(221,154,95,0.55)_0%,#dd9a5f_100%)]"
+          className="h-control-lg w-control-lg shrink-0 rounded-search-button bg-primary p-0 text-primary-foreground hover:bg-accent"
         >
           <SlidersHorizontal size={20} aria-hidden="true" />
         </Button>
@@ -104,7 +106,7 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-black/55"
+            className="absolute inset-0 bg-surface-deep/55"
             aria-label="Fechar filtros"
             onClick={() => setFiltersOpen(false)}
           />
@@ -112,7 +114,7 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
             role="dialog"
             aria-modal="true"
             aria-label="Filtros do catálogo"
-            className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-[28px] bg-[#241612] px-6 pb-8 pt-5"
+            className="absolute inset-x-0 bottom-0 max-h-sheet overflow-y-auto rounded-t-4xl bg-card px-6 pb-8 pt-5"
           >
             <div className="mb-5 flex items-center justify-between">
               <Text asChild variant="title-md">
@@ -122,7 +124,7 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="text-[#cfb28c]"
+                className="text-text-secondary"
                 onClick={() => setFiltersOpen(false)}
               >
                 Fechar
@@ -218,18 +220,18 @@ function DesktopHero() {
 
   return (
     <section className="bg-transparent">
-      <div className="flex min-h-[450px] items-center justify-between gap-[110px] pl-10">
-        <div className="flex w-[600px] max-w-full flex-col gap-11">
+      <div className="flex min-h-hero items-center justify-between gap-[110px] pl-10">
+        <div className="flex w-hero-copy max-w-full flex-col gap-11">
           <div className="flex flex-col gap-5">
-            <p className="font-mono text-[14px] font-medium leading-[1.43] tracking-[1.4px] text-[#F5F1EB]">
+            <p className="font-mono text-body-sm font-medium leading-hero-label tracking-hero-label text-foreground">
               Bem-vindo à Kurio
             </p>
-            <h1 className="max-w-[600px] font-mono text-[43px] font-bold uppercase leading-[1.628] text-[#F5F1EB]">
+            <h1 className="max-w-hero-copy font-mono text-hero-title font-bold uppercase text-foreground">
               SEJA DONO DO FUTURO
               <br />
               DA ARTE DIGITAL
             </h1>
-            <p className="max-w-[557px] font-mono text-[14px] font-normal leading-[1.714] text-[#CFB28C]">
+            <p className="max-w-hero-description font-mono text-body-sm font-normal leading-hero-body text-text-secondary">
               Mergulhe no universo da arte digital com NFTs exclusivos, criados
               por artistas inovadores. Colecione, invista e faça parte da
               revolução artística no blockchain.
@@ -240,7 +242,7 @@ function DesktopHero() {
             <button
               type="button"
               onClick={scrollToCatalog}
-              className="inline-flex h-10 w-[140px] items-center justify-center rounded-[6px] bg-[#D28A4C] px-7 py-[10px] font-mono text-[16px] font-bold text-[#140D0A] transition hover:bg-[#dd9a5f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D28A4C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#140D0A]"
+              className="inline-flex h-control w-hero-cta items-center justify-center rounded-cta bg-primary px-7 py-[10px] font-mono text-body-lg font-bold text-primary-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               EXPLORAR
             </button>
@@ -266,7 +268,7 @@ function DesktopHero() {
           </div>
         </div>
 
-        <div className="h-[450px] w-[450px] shrink-0 overflow-hidden rounded-[24px] bg-[#241612]">
+        <div className="h-hero w-hero shrink-0 overflow-hidden rounded-3xl bg-card">
           <Carousel
             setApi={setApi}
             opts={{ align: "start", loop: featured.length > 1 }}
@@ -275,7 +277,7 @@ function DesktopHero() {
           >
             <CarouselContent className="ml-0 h-full">
               {featured.map((slide) => (
-                <CarouselItem key={slide.id} className="h-[450px] pl-0">
+                <CarouselItem key={slide.id} className="h-hero pl-0">
                   <img
                     src={nftImage(slide.id, slide.imageUrl)}
                     alt={slide.name}
@@ -293,13 +295,13 @@ function DesktopHero() {
 }
 
 function cnDot(active: boolean) {
-  return `h-2 w-2 rounded-full bg-[#D28A4C] transition-opacity ${active ? "opacity-100" : "opacity-35"}`;
+  return `h-icon-3xs w-icon-3xs rounded-full bg-primary transition-opacity ${active ? "opacity-100" : "opacity-35"}`;
 }
 
 function MobileHero() {
   return (
-    <section className="relative min-h-[145px] overflow-hidden rounded-sm bg-surface-card p-4">
-      <div className="relative z-10 max-w-[56%]">
+    <section className="relative min-h-hero-mobile overflow-hidden rounded-sm bg-surface-card p-4">
+      <div className="relative z-10 max-w-hero-content">
         <Text variant="caption" tone="secondary">
           Bem-vindo à Kurio
         </Text>
@@ -311,7 +313,7 @@ function MobileHero() {
         </Text>
         <a
           href="#catalogo"
-          className="mt-3 inline-block font-mono text-[9px] font-bold text-primary"
+          className="mt-3 inline-block font-mono text-overline font-bold text-primary"
         >
           EXPLORAR →
         </a>
@@ -319,23 +321,35 @@ function MobileHero() {
       <img
         src={heroImage}
         alt="Destaque do marketplace"
-        className="absolute inset-y-0 right-0 w-[47%] object-cover"
+        className="absolute inset-y-0 right-0 w-hero-image object-cover"
       />
     </section>
   );
 }
 
 function MobileBottomNav() {
+  const navigate = useNavigate({ from: "/" });
+  const authDialog = useAuthDialog();
+  const { isAuthenticated } = useAuthSession();
+
+  const handleProfileClick = () => {
+    if (isAuthenticated) {
+      void navigate({ to: "/profile" });
+      return;
+    }
+    authDialog.open("signup");
+  };
+
   return (
     <nav
       aria-label="Navegação inferior"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-14 max-w-[390px] items-center justify-around rounded-t-2xl bg-[#2b160d] px-5 text-primary shadow-2xl"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto flex h-nav max-w-bottom-nav items-center justify-around rounded-t-2xl bg-surface-raised px-5 text-primary shadow-2xl"
     >
       <Link
         to="/"
         search={{ page: 1 }}
         aria-label="Início"
-        className="rounded p-2"
+        className="rounded-sm p-2"
       >
         <Home size={16} aria-hidden="true" />
       </Link>
@@ -347,14 +361,14 @@ function MobileBottomNav() {
       >
         <Heart size={16} aria-hidden="true" />
       </button>
-      <Link to="/cart" aria-label="Carrinho" className="rounded p-2">
+      <Link to="/cart" aria-label="Carrinho" className="rounded-sm p-2">
         <ShoppingCart size={16} aria-hidden="true" />
       </Link>
       <button
         type="button"
-        disabled
-        aria-label="Perfil indisponível"
-        className="cursor-not-allowed p-2 text-text-muted"
+        aria-label={isAuthenticated ? "Abrir perfil" : "Entrar ou criar conta"}
+        onClick={handleProfileClick}
+        className="rounded-sm p-2"
       >
         <UserRound size={16} aria-hidden="true" />
       </button>

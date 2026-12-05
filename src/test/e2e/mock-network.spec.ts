@@ -156,21 +156,19 @@ test('scenario controls reproduce empty and transient-failure responses', async 
     const emptyScenario = await selectScenario('empty')
     const emptyCatalog = await fetch('/api/nfts').then((response) => response.json())
     await selectScenario('network-flaky')
-    const flakyResponses = await Promise.all([
-      fetch('/api/nfts').then((response) => response.status),
-      fetch('/api/nfts').then((response) => response.status),
-      fetch('/api/nfts').then((response) => response.status),
-    ])
-    const cartNetworkResponses = await Promise.all(
-      [1, 2].map(async () => {
-        try {
-          const response = await fetch('/api/cart')
-          return response.status
-        } catch {
-          return 'network-error'
-        }
-      }),
-    )
+    const flakyResponses: number[] = []
+    for (let index = 0; index < 3; index += 1) {
+      flakyResponses.push(await fetch('/api/nfts').then((response) => response.status))
+    }
+    const cartNetworkResponses: Array<number | 'network-error'> = []
+    for (let index = 0; index < 2; index += 1) {
+      try {
+        const response = await fetch('/api/cart')
+        cartNetworkResponses.push(response.status)
+      } catch {
+        cartNetworkResponses.push('network-error')
+      }
+    }
     return { emptyScenario, emptyCatalog, flakyResponses, cartNetworkResponses }
   })
 

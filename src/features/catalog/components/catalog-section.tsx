@@ -44,8 +44,8 @@ function CatalogFeedback({
               key={index}
               className={
                 variant === "desktop"
-                  ? "skeleton-shimmer aspect-[0.86] rounded-sm bg-[#241612]"
-                  : "skeleton-shimmer aspect-[0.72] rounded-[20px] bg-[#241612]"
+                  ? "skeleton-shimmer aspect-nft-grid rounded-sm bg-card"
+                  : "skeleton-shimmer aspect-nft-mobile rounded-2xl bg-card"
               }
             />
           ),
@@ -56,7 +56,7 @@ function CatalogFeedback({
   if (kind === "error")
     return (
       <div
-        className="border border-[#55321f] bg-[#241612] p-8 text-center"
+        className="border border-outline-variant bg-card p-8 text-center"
         role="alert"
       >
         <Text variant="title-md">Não foi possível carregar o catálogo.</Text>
@@ -72,7 +72,7 @@ function CatalogFeedback({
       </div>
     );
   return (
-    <div className="border border-[#55321f] bg-[#241612] p-8 text-center">
+    <div className="border border-outline-variant bg-card p-8 text-center">
       <Text variant="title-md">Nenhum NFT encontrado.</Text>
       <Text variant="body-md" tone="secondary" className="mt-2 block">
         Tente outra busca ou remova os filtros.
@@ -125,12 +125,12 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
       </div>
 
       <div className="min-w-0">
-        <div className="flex items-end justify-between gap-6 border-b border-[#55321f] pb-2">
+        <div className="flex items-end justify-between gap-6 border-b border-outline-variant pb-2">
           <CatalogTabs
             sort={search.sort}
             onChange={(sort) => updateSearch({ sort })}
           />
-          <label className="flex shrink-0 items-center gap-3 font-mono text-[15px] text-[#f5f1eb]">
+          <label className="flex shrink-0 items-center gap-3 font-mono text-label-lg text-foreground">
             <span>Ordenar por:</span>
             <span className="relative inline-flex items-center">
               <select
@@ -142,13 +142,13 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
                     sort: value === "default" ? undefined : value,
                   });
                 }}
-                className="appearance-none bg-transparent pr-6 font-mono text-[15px] text-[#f5f1eb] outline-none"
+                className="appearance-none bg-transparent pr-6 font-mono text-label-lg text-foreground outline-none"
               >
                 {sortOptions.map((option) => (
                   <option
                     key={option.value}
                     value={option.value}
-                    className="bg-[#241612] text-[#f5f1eb]"
+                    className="bg-card text-foreground"
                   >
                     {option.label}
                   </option>
@@ -156,7 +156,7 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
               </select>
               <ChevronDown
                 size={16}
-                className="pointer-events-none absolute right-0 text-[#f5f1eb]"
+                className="pointer-events-none absolute right-0 text-foreground"
                 aria-hidden="true"
               />
             </span>
@@ -203,8 +203,8 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
                           onClick={() => changePage(page)}
                           className={
                             active
-                              ? "h-[35px] w-[35px] rounded-none bg-[#d28a4c] text-[18px] font-bold text-[#140d0a] hover:bg-[#dd9a5f]"
-                              : "h-[35px] w-[35px] rounded-none text-[18px] font-normal text-[#f5f1eb] hover:bg-[#241612]"
+                              ? "h-pagination w-pagination rounded-none bg-primary text-title-tight font-bold text-primary-foreground hover:bg-accent"
+                              : "h-pagination w-pagination rounded-none text-title-tight font-normal text-foreground hover:bg-card"
                           }
                         >
                           {page}
@@ -227,24 +227,24 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
 function FeaturedBanner() {
   return (
     <aside
-      className="relative overflow-hidden bg-[linear-gradient(180deg,rgba(210,138,76,0.1)_0%,rgba(210,138,76,0.03)_100%)] px-5 pb-1 pt-6"
+      className="relative overflow-hidden bg-[image:var(--gradient-featured)] px-5 pb-1 pt-6"
       aria-label="NFT em destaque"
     >
-      <p className="font-mono text-[24px] font-bold leading-8 text-[#e89b55]">
+      <p className="font-mono text-headline-sm font-bold text-accent">
         NFT EM DESTAQUE
       </p>
-      <p className="mt-4 text-center font-mono text-[22px] font-bold leading-4 text-[#f5f1eb]">
+      <p className="mt-4 text-center font-mono text-headline-md font-bold leading-4 text-foreground">
         OFERTA LIMITADA
       </p>
-      <div className="mt-4 overflow-hidden bg-[linear-gradient(180deg,#2f1d15_0%,#241612_100%)]">
+      <div className="mt-4 overflow-hidden bg-[image:var(--gradient-featured-image)]">
         <img
           src={bannerImage}
           alt="NFT em destaque"
-          className="aspect-[0.84] w-full object-cover"
+          className="aspect-nft-featured w-full object-cover"
           loading="lazy"
         />
       </div>
-      <div className="pointer-events-none absolute right-0 top-0 h-[45px] w-[45px] bg-[linear-gradient(145.46deg,rgba(210,138,76,0.3)_0%,rgba(210,138,76,0)_100%)]" />
+      <div className="pointer-events-none absolute right-0 top-0 h-glow w-glow bg-[image:var(--gradient-featured-glow)]" />
     </aside>
   );
 }

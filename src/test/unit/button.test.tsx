@@ -11,14 +11,14 @@ describe('buttonVariants', () => {
     expect(classes).toContain('text-primary-foreground')
     expect(classes).toContain('px-6')
     expect(classes).toContain('py-3')
-    expect(classes).toContain('rounded')
+    expect(classes).toContain('rounded-sm')
   })
 
   it('matches the Kurio icon button pattern', () => {
     const classes = buttonVariants({ variant: 'icon' })
 
-    expect(classes).toContain('h-10')
-    expect(classes).toContain('w-10')
+    expect(classes).toContain('h-control')
+    expect(classes).toContain('w-control')
     expect(classes).toContain('bg-surface-card')
     expect(classes).toContain('border-outline')
   })

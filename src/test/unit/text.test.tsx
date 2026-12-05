@@ -8,9 +8,8 @@ describe('textVariants', () => {
     const classes = textVariants({ variant: 'display-lg' })
 
     expect(classes).toContain('font-mono')
-    expect(classes).toContain('text-[43px]')
-    expect(classes).toContain('leading-[54px]')
-    expect(classes).toContain('max-[640px]:text-[28px]')
+    expect(classes).toContain('text-display-lg')
+    expect(classes).toContain('max-sm:text-display-lg-mobile')
   })
 
   it('uses semantic tone tokens', () => {

@@ -7,7 +7,7 @@ export const Route = createFileRoute('/cart')({
 function CartPage() {
   return (
     <section className="space-y-3">
-      <h1 className="text-2xl font-semibold">Cart</h1>
+      <h1 className="text-headline-sm font-semibold">Cart</h1>
       <p className="text-muted-foreground">Cart scaffold. Will include item editing, coupon, summary, persistence, and realtime updates.</p>
     </section>
   )

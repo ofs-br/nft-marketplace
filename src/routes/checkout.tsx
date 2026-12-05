@@ -18,7 +18,7 @@ export const Route = createFileRoute('/checkout')({
 function CheckoutPage() {
   return (
     <section className="space-y-3">
-      <h1 className="text-2xl font-semibold">Checkout</h1>
+      <h1 className="text-headline-sm font-semibold">Checkout</h1>
       <p className="text-muted-foreground">Protected checkout scaffold. Auth guard, quote revalidation, idempotent order submit, and wallet simulation will be implemented.</p>
     </section>
   )

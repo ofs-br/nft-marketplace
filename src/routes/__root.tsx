@@ -7,6 +7,9 @@ import {
 } from "@tanstack/react-router";
 import { Header, type HeaderNavItem } from "@/app/components/header";
 import type { RouterAppContext } from "@/app/router";
+import { useAuthDialog } from "@/features/auth/components/auth-dialog-context";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { useLogout } from "@/features/auth/hooks/use-logout";
 
 const headerNavItems: HeaderNavItem[] = [
   { id: "home", label: "Início", href: "/?page=1" },
@@ -23,11 +26,22 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 
 function RootLayout() {
   const navigate = useNavigate();
+  const authDialog = useAuthDialog();
+  const { isAuthenticated } = useAuthSession();
+  const logout = useLogout();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
   const activeItem = pathname === "/" ? "home" : undefined;
   const homeRoute = pathname === "/";
+
+  const handleAuthClick = () => {
+    if (isAuthenticated) {
+      logout.mutate();
+      return;
+    }
+    authDialog.open("signup");
+  };
 
   return (
     <>
@@ -35,9 +49,10 @@ function RootLayout() {
         <Header
           navItems={headerNavItems}
           activeItem={activeItem}
+          isAuthenticated={isAuthenticated}
           onSearch={() => navigate({ to: "/", search: { page: 1 } })}
           onCartClick={() => navigate({ to: "/cart" })}
-          onAuthClick={() => navigate({ to: "/login" })}
+          onAuthClick={handleAuthClick}
         />
       </div>
       <main
@@ -53,7 +68,7 @@ function RootLayout() {
 function NotFound() {
   return (
     <section aria-labelledby="not-found-title" className="space-y-2">
-      <h1 id="not-found-title" className="text-2xl font-semibold">
+      <h1 id="not-found-title" className="text-headline-sm font-semibold">
         Page not found
       </h1>
       <p className="text-muted-foreground">
@@ -74,7 +89,7 @@ function RouteError({ error }: { error: unknown }) {
       className="space-y-2"
       role="alert"
     >
-      <h1 id="route-error-title" className="text-2xl font-semibold">
+      <h1 id="route-error-title" className="text-headline-sm font-semibold">
         Something went wrong
       </h1>
       <p className="text-muted-foreground">{message}</p>
