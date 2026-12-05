@@ -4,6 +4,7 @@ import { signup } from '@/shared/api/auth-client'
 import type { AuthResponse } from '@/shared/contracts/auth'
 import { setAuthToken } from '@/shared/lib/storage'
 import { queryKeys } from '@/shared/query/keys'
+import { syncSocketAuth } from '@/shared/realtime/socket'
 
 interface UseSignupOptions {
   onSuccess?: (response: AuthResponse) => void
@@ -31,6 +32,7 @@ export function useSignup({ onSuccess }: UseSignupOptions = {}) {
       toast.success('Conta criada com sucesso.', {
         description: 'Você já está conectado.',
       })
+      syncSocketAuth()
       onSuccess?.(response)
     },
   })

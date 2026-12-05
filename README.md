@@ -74,6 +74,9 @@ These controls are API-based; there is no scenario panel in the UI yet. `pnpm te
 
 See [docs/architecture.md](./docs/architecture.md) for contracts, session/cart policy, cache strategy, REST/Socket reconciliation, limitations, and design deviations.
 
-## Deploy
+## Deploy (Vercel)
 
-Deploy is required (Vercel recommended). SPA rewrite must support direct access/refresh to all routes. Published build must have mocks and realtime simulation active and correspond to delivered code.
+- `vercel.json` includes an SPA rewrite to `index.html` so deep links/refresh work on all routes.
+- Keep mocks active in the published build (`VITE_MSW=on`) so REST + Socket.IO simulation works without a real backend.
+- Recommended Vercel env vars: `VITE_MSW=on`, `VITE_API_BASE_URL=/api`, `VITE_SOCKET_PATH=/socket.io` (optionally `VITE_MOCK_SCENARIO=happy-path`).
+- The published URL must correspond to the delivered code and have mocks/realtime active.

@@ -162,6 +162,15 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 - REST handlers cover session/account, catalog, favorites, cart/quote, orders, profile, and wallets. Inputs and outputs use the shared Zod contracts; errors use `{ error: { code, message, details? } }`.
 - `pnpm test:e2e` builds with `VITE_E2E=on`; this conditionally exposes `connectSocket()` to Playwright only. The app's normal and demo builds do not expose the test harness.
 
+
+## PR0 base técnica (implementado)
+
+- **Guest scope:** `getOrCreateGuestId()` (`src/shared/lib/storage.ts`) persiste guest id em localStorage (fallback em memória quando storage indisponível). `src/shared/api/http.ts` envia `X-Guest-Id` em toda request e envia `Authorization` apenas quando há token. MSW (`getGuestId`/cart services) resolve escopo por sessão autenticada primeiro, depois `X-Guest-Id`.
+- **Idempotência:** `src/shared/lib/idempotency.ts` cria/reusa chave em `sessionStorage` por escopo + fingerprint estável (`quoteVersion`, `cartId`, `couponCode`, `wallet`). `src/shared/api/orders-client.ts` adiciona `Idempotency-Key` automaticamente no `POST /orders`.
+- **Tratamento central de erro/auth:** `http.ts` normaliza `ApiError` (status/code/details/isTransient/isAuthExpired). Em 401 de sessão expirada (com token prévio e fora de login/signup) limpa token e notifica listeners. `src/app/session-expiry-bridge.tsx` limpa caches privados TanStack Query, sincroniza auth do socket e redireciona para `/login?redirect=...` usando caminho interno seguro.
+- **Realtime lifecycle (fundação):** `src/app/realtime-lifecycle.tsx` conecta `socket.io-client` real no shell e chama `syncSocketAuth()` em mount/mudança de sessão. Logout/login/signup também sincronizam auth do socket. Subscrições de negócio/reconciliação ficam para PR8.
+- **Deploy/higiene:** `vercel.json` com rewrite SPA para `index.html`; README atualizado com envs Vercel. Fixtures mock sem `/assets/mock/*` (imagens de NFT usam paths estáveis; UI continua mapeando por id para assets locais em `src/assets/ntfs`).
+
 ## Limitations / deviations
 
 - F1 and F2 network infrastructure are implemented. The login and signup modal, direct `/login` and `/signup` pages, session hydration and minimal logout are implemented; social OAuth, full product flows, complete E2E coverage, Lighthouse evidence and deploy remain pending in later phases.

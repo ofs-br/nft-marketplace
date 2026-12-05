@@ -4,6 +4,7 @@ import { login } from '@/shared/api/auth-client'
 import type { AuthResponse } from '@/shared/contracts/auth'
 import { setAuthToken } from '@/shared/lib/storage'
 import { queryKeys } from '@/shared/query/keys'
+import { syncSocketAuth } from '@/shared/realtime/socket'
 
 interface UseLoginOptions {
   onSuccess?: (response: AuthResponse) => void
@@ -31,6 +32,7 @@ export function useLogin({ onSuccess }: UseLoginOptions = {}) {
       toast.success('Login realizado com sucesso.', {
         description: 'Bem-vindo de volta.',
       })
+      syncSocketAuth()
       onSuccess?.(response)
     },
   })
