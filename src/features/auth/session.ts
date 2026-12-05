@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { getSession } from '@/shared/api/auth-client'
 import type { SessionResponse } from '@/shared/contracts/auth'
+import type { ApiError } from '@/shared/contracts/common'
 import { queryKeys } from '@/shared/query/keys'
 import { clearPrivateQueriesOnLogout } from '@/shared/query/invalidation'
 import { clearAuthToken } from '@/shared/lib/storage'
@@ -12,7 +13,11 @@ export async function ensureSession(queryClient: QueryClient): Promise<SessionRe
       queryFn: ({ signal }) => getSession(signal),
       staleTime: 30_000,
     })
-  } catch {
+  } catch (error) {
+    if ((error as Partial<ApiError>).isAuthExpired) {
+      clearAuthToken()
+      await clearPrivateQueriesOnLogout(queryClient).catch(() => undefined)
+    }
     return null
   }
 }

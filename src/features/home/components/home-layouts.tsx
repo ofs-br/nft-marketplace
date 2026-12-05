@@ -158,24 +158,9 @@ const FEATURED_IDS = ["nft_01", "nft_04", "nft_07"] as const;
 const FEATURED_FALLBACK: Array<
   Pick<NftSummary, "id" | "name" | "imageUrl" | "destaque">
 > = [
-  {
-    id: "nft_01",
-    name: "Aurora Genesis",
-    imageUrl: "/assets/mock/nft-01.svg",
-    destaque: true,
-  },
-  {
-    id: "nft_04",
-    name: "Sage Nomad #009",
-    imageUrl: "/assets/mock/nft-04.svg",
-    destaque: true,
-  },
-  {
-    id: "nft_07",
-    name: "MetaBeast Cub",
-    imageUrl: "/assets/mock/nft-07.svg",
-    destaque: true,
-  },
+  { id: "nft_01", name: "Aurora Genesis", imageUrl: "", destaque: true },
+  { id: "nft_04", name: "Sage Nomad #009", imageUrl: "", destaque: true },
+  { id: "nft_07", name: "MetaBeast Cub", imageUrl: "", destaque: true },
 ];
 
 function DesktopHero() {

@@ -249,14 +249,12 @@ const userSeeds: Array<Pick<UserRecord, 'id' | 'name' | 'email' | 'createdAt' | 
     name: 'Ava Chen',
     email: 'ava@example.com',
     createdAt: '2026-09-01T09:00:00.000Z',
-    avatarUrl: '/assets/mock/avatar-ava.svg',
   },
   {
     id: 'usr_leo',
     name: 'Leo Martins',
     email: 'leo@example.com',
     createdAt: '2026-09-12T15:30:00.000Z',
-    avatarUrl: '/assets/mock/avatar-leo.svg',
   },
 ]
 
@@ -298,7 +296,7 @@ export function createSeedData(): SeedData {
       userId: seed.id,
       name: seed.name,
       email: seed.email,
-      avatarUrl: seed.avatarUrl,
+      ...(seed.avatarUrl ? { avatarUrl: seed.avatarUrl } : {}),
       bio: seed.id === 'usr_ava' ? 'Collecting light, code and quiet landscapes.' : 'Gaming collectibles and generative art.',
       updatedAt: seed.createdAt,
     }
@@ -337,7 +335,7 @@ export function createSeedData(): SeedData {
   const editions: Record<string, EditionRecord> = {}
 
   nftSeeds.forEach((seed, index) => {
-    const imageUrl = `/assets/mock/nft-${String(index + 1).padStart(2, '0')}.svg`
+    const imageUrl = `/images/nft-${String(index + 1).padStart(2, '0')}.png`
     nfts[seed.id] = {
       id: seed.id,
       slug: seed.slug,

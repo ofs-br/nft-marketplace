@@ -7,8 +7,17 @@ function randomId(prefix: string) {
 }
 
 let fallbackGuestId: string | null = null
+let fallbackAuthToken: string | null = null
+
+function canUseStorage() {
+  return typeof localStorage !== 'undefined'
+}
 
 export function getOrCreateGuestId() {
+  if (!canUseStorage()) {
+    if (!fallbackGuestId) fallbackGuestId = randomId('guest')
+    return fallbackGuestId
+  }
   try {
     const existing = localStorage.getItem(GUEST_ID_KEY)
     if (existing) return existing
@@ -22,14 +31,17 @@ export function getOrCreateGuestId() {
 }
 
 export function getAuthToken() {
+  if (!canUseStorage()) return fallbackAuthToken
   try {
     return localStorage.getItem(AUTH_TOKEN_KEY)
   } catch {
-    return null
+    return fallbackAuthToken
   }
 }
 
 export function setAuthToken(token: string) {
+  fallbackAuthToken = token
+  if (!canUseStorage()) return
   try {
     localStorage.setItem(AUTH_TOKEN_KEY, token)
   } catch {
@@ -38,6 +50,8 @@ export function setAuthToken(token: string) {
 }
 
 export function clearAuthToken() {
+  fallbackAuthToken = null
+  if (!canUseStorage()) return
   try {
     localStorage.removeItem(AUTH_TOKEN_KEY)
   } catch {

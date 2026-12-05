@@ -7,6 +7,8 @@ import {
 } from "@tanstack/react-router";
 import { Header, type HeaderNavItem } from "@/app/components/header";
 import type { RouterAppContext } from "@/app/router";
+import { RealtimeLifecycle } from "@/app/realtime-lifecycle";
+import { SessionExpiryBridge } from "@/app/session-expiry-bridge";
 import { useAuthDialog } from "@/features/auth/components/auth-dialog-context";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useLogout } from "@/features/auth/hooks/use-logout";
@@ -45,6 +47,8 @@ function RootLayout() {
 
   return (
     <>
+      <SessionExpiryBridge />
+      <RealtimeLifecycle />
       <div className={homeRoute ? "hidden lg:block" : undefined}>
         <Header
           navItems={headerNavItems}
