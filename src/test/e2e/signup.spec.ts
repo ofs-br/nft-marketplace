@@ -13,6 +13,14 @@ async function openAuthDialog(page: Page) {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
 }
 
+async function openSignupDialog(page: Page) {
+  await openAuthDialog(page)
+  await page
+    .getByRole('dialog')
+    .getByRole('tab', { name: 'Criar conta' })
+    .click()
+}
+
 async function fillSignup(
   page: Page,
   email: string,
@@ -26,7 +34,7 @@ async function fillSignup(
 }
 
 test.describe('signup modal', () => {
-  test('opens from the header or mobile navigation on the signup tab', async ({
+  test('opens from the header or mobile navigation on the login tab', async ({
     page,
   }) => {
     await page.goto('/')
@@ -34,20 +42,20 @@ test.describe('signup modal', () => {
 
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
-    await expect(dialog.getByRole('tab', { name: 'Criar conta' })).toHaveAttribute(
+    await expect(dialog.getByRole('tab', { name: 'Entrar' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
-    await expect(dialog.getByRole('tab', { name: 'Entrar' })).toHaveAttribute(
+    await expect(dialog.getByRole('tab', { name: 'Criar conta' })).toHaveAttribute(
       'aria-selected',
       'false',
     )
-    await expect(dialog.getByPlaceholder('Nome de usuário')).toBeVisible()
+    await expect(dialog.getByPlaceholder('Digite seu e-mail')).toBeVisible()
 
     if (!isMobile(page)) {
       const box = await dialog.boundingBox()
       expect(box?.width).toBe(500)
-      expect(box?.height).toBe(656)
+      expect(box?.height).toBe(600)
     }
   })
 
@@ -56,18 +64,18 @@ test.describe('signup modal', () => {
     await openAuthDialog(page)
     const dialog = page.getByRole('dialog')
 
-    await dialog.getByRole('tab', { name: 'Entrar' }).click()
-    await expect(
-      dialog.getByText('O acesso à sua conta estará disponível em breve.'),
-    ).toBeVisible()
-
     await dialog.getByRole('tab', { name: 'Criar conta' }).click()
     await expect(dialog.getByPlaceholder('Nome de usuário')).toBeVisible()
+
+    await dialog.getByRole('tab', { name: 'Entrar' }).click()
+    await expect(
+      dialog.getByRole('button', { name: 'Esqueceu a senha?' }),
+    ).toBeVisible()
   })
 
   test('validates required fields before submitting', async ({ page }) => {
     await page.goto('/')
-    await openAuthDialog(page)
+    await openSignupDialog(page)
     const dialog = page.getByRole('dialog')
 
     await dialog.getByRole('button', { name: 'Criar conta' }).click()
@@ -84,7 +92,7 @@ test.describe('signup modal', () => {
     page,
   }) => {
     await page.goto('/')
-    await openAuthDialog(page)
+    await openSignupDialog(page)
 
     const dialog = page.getByRole('dialog')
     const before = await dialog.boundingBox()
@@ -105,7 +113,7 @@ test.describe('signup modal', () => {
     page,
   }) => {
     await page.goto('/')
-    await openAuthDialog(page)
+    await openSignupDialog(page)
 
     const email = `nova-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`
     await fillSignup(page, email)
@@ -133,7 +141,7 @@ test.describe('signup modal', () => {
 
   test('maps an existing email conflict to the email field', async ({ page }) => {
     await page.goto('/')
-    await openAuthDialog(page)
+    await openSignupDialog(page)
 
     await fillSignup(page, 'ava@example.com')
     const dialog = page.getByRole('dialog')

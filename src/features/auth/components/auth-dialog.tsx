@@ -12,8 +12,9 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs'
+import { cn } from '@/shared/lib/utils'
 import type { AuthDialogTab } from './auth-dialog-context'
-import { LoginPlaceholder } from './login-placeholder'
+import { LoginPanel } from './login-panel'
 import { SignupPanel } from './signup-panel'
 
 interface AuthDialogProps {
@@ -38,7 +39,12 @@ export function AuthDialog({
     >
       <DialogContent
         showCloseButton={false}
-        className="flex max-h-[calc(100dvh-var(--spacing-gutter-xl))] w-[calc(100%-var(--spacing-gutter-xl))] max-w-auth flex-col gap-0 overflow-hidden rounded-md border-0 bg-card p-0 shadow-2xl sm:min-h-auth-dialog"
+        className={cn(
+          'flex max-h-[calc(100dvh-var(--spacing-gutter-xl))] w-[calc(100%-var(--spacing-gutter-xl))] max-w-auth flex-col gap-0 overflow-hidden rounded-md border-0 bg-card p-0 shadow-2xl',
+          tab === 'signup'
+            ? 'sm:min-h-auth-dialog-signup'
+            : 'sm:min-h-auth-dialog-login',
+        )}
       >
         <DialogTitle className="sr-only">Acessar sua conta</DialogTitle>
         <DialogDescription className="sr-only">
@@ -87,7 +93,7 @@ export function AuthDialog({
               <SignupPanel onSuccess={onClose} />
             </TabsContent>
             <TabsContent value="login" className="mt-10">
-              <LoginPlaceholder />
+              <LoginPanel onSuccess={onClose} />
             </TabsContent>
           </div>
         </Tabs>

@@ -7,10 +7,10 @@ import {
 
 export function AuthDialogProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [tab, setTab] = useState<AuthDialogTab>('signup')
+  const [tab, setTab] = useState<AuthDialogTab>('login')
   const triggerRef = useRef<HTMLElement | null>(null)
 
-  const open = useCallback((nextTab: AuthDialogTab = 'signup') => {
+  const open = useCallback((nextTab: AuthDialogTab = 'login') => {
     if (document.activeElement instanceof HTMLElement) {
       triggerRef.current = document.activeElement
     }

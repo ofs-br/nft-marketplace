@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Eye, EyeOff } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,14 +13,13 @@ import {
 import { Input } from '@/components/ui/input'
 import { cn } from '@/shared/lib/utils'
 import { applySignupError } from '../auth-errors'
+import { authInputClassName } from '../auth-input'
 import { useSignup } from '../hooks/use-signup'
 import {
   signupFormSchema,
   type SignupFormValues,
 } from '../signup-schema'
-
-const inputClassName =
-  'h-control rounded-control border-input bg-transparent px-4 font-mono text-body-sm text-foreground placeholder:text-secondary focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-invalid:border-error aria-invalid:ring-error/20'
+import { PasswordVisibilityButton } from './password-visibility-button'
 
 interface SignupFormProps {
   className?: string
@@ -77,7 +75,7 @@ export function SignupForm({ className, onSuccess }: SignupFormProps) {
                   autoComplete="name"
                   required
                   placeholder="Nome de usuário"
-                  className={inputClassName}
+                  className={authInputClassName}
                   disabled={isSubmitting}
                 />
               </FormControl>
@@ -100,7 +98,7 @@ export function SignupForm({ className, onSuccess }: SignupFormProps) {
                   autoComplete="email"
                   required
                   placeholder="Digite seu e-mail"
-                  className={inputClassName}
+                  className={authInputClassName}
                   disabled={isSubmitting}
                 />
               </FormControl>
@@ -123,23 +121,14 @@ export function SignupForm({ className, onSuccess }: SignupFormProps) {
                     autoComplete="new-password"
                     required
                     placeholder="Senha"
-                    className={cn(inputClassName, 'pr-12')}
+                    className={cn(authInputClassName, 'pr-12')}
                     disabled={isSubmitting}
                   />
                 </FormControl>
-                <button
-                  type="button"
-                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-                  aria-pressed={showPassword}
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  className="absolute right-1 top-1 flex h-control-xs w-control-xs items-center justify-center rounded-sm text-secondary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  {showPassword ? (
-                    <EyeOff size={18} aria-hidden="true" />
-                  ) : (
-                    <Eye size={18} aria-hidden="true" />
-                  )}
-                </button>
+                <PasswordVisibilityButton
+                  visible={showPassword}
+                  onToggle={() => setShowPassword((visible) => !visible)}
+                />
               </div>
               <FormMessage className="text-helper" />
             </FormItem>
@@ -159,7 +148,7 @@ export function SignupForm({ className, onSuccess }: SignupFormProps) {
                   autoComplete="new-password"
                   required
                   placeholder="Confirmar senha"
-                  className={inputClassName}
+                  className={authInputClassName}
                   disabled={isSubmitting}
                 />
               </FormControl>

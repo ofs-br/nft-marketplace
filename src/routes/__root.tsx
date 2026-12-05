@@ -40,7 +40,7 @@ function RootLayout() {
       logout.mutate();
       return;
     }
-    authDialog.open("signup");
+    authDialog.open("login");
   };
 
   return (

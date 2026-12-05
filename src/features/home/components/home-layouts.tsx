@@ -26,7 +26,10 @@ import { useCatalog } from "@/app/hooks/use-catalog";
 import { nftImage } from "@/app/lib/nft-images";
 import { CatalogFilters } from "@/features/catalog/components/catalog-filters";
 import { CatalogTabs } from "@/features/catalog/components/catalog-tabs";
-import { DesktopCatalog, MobileCatalog } from "@/features/catalog/components/catalog-section";
+import {
+  DesktopCatalog,
+  MobileCatalog,
+} from "@/features/catalog/components/catalog-section";
 import { useAuthDialog } from "@/features/auth/components/auth-dialog-context";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 
@@ -220,7 +223,7 @@ function DesktopHero() {
 
   return (
     <section className="bg-transparent">
-      <div className="flex min-h-hero items-center justify-between gap-[110px] pl-10">
+      <div className="flex min-h-hero items-center justify-between gap-27.5 pl-10">
         <div className="flex w-hero-copy max-w-full flex-col gap-11">
           <div className="flex flex-col gap-5">
             <p className="font-mono text-body-sm font-medium leading-hero-label tracking-hero-label text-foreground">
@@ -337,7 +340,7 @@ function MobileBottomNav() {
       void navigate({ to: "/profile" });
       return;
     }
-    authDialog.open("signup");
+    authDialog.open("login");
   };
 
   return (
