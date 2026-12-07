@@ -18,16 +18,16 @@
 
 | Área | Estado | Evidência chave | Gap |
 |---|---|---|---|
-| F1/F2 base + mocks | ✅ | `src/shared/contracts/*`, `src/shared/api/*`, `src/mocks/**`, `src/shared/query/*` | higiene de fixtures/guest scope |
-| Auth F3 | ✅ core | `src/features/auth/**`, rotas login/signup, guards | expiração mid-flow + contexto completo |
-| Catálogo F4 | 🟡 | `src/routes/index.tsx`, `features/catalog/*`, `use-catalog.ts` | busca desktop, paginação mobile, semântica filtros, E2E histórico/out-of-order |
-| Detalhe | ❌ | `src/routes/nfts/$nftId.tsx` placeholder | tela completa |
+| F1/F2 base + mocks | ✅ | `src/shared/contracts/*`, `src/shared/api/*`, `src/mocks/**`, `src/shared/query/*` | — |
+| Auth F3 | ✅ | `src/features/auth/**`, rotas login/signup, guards, `session-expiry-bridge.tsx` | OAuth social (fora do escopo) |
+| Catálogo F4 | ✅ | `src/routes/index.tsx`, `features/catalog/*`, `use-catalog.ts` | E2E histórico/out-of-order fica no PR10 |
+| Detalhe | ✅ | `src/routes/nfts/$nftId.tsx`, `features/nft-detail/*` | contrato sem reviews (não exposto) |
 | Carrinho | ❌ UI | `src/routes/cart.tsx` placeholder; API/mock prontos | UI + quote + persistência + realtime |
 | Checkout | ❌ UI | `src/routes/checkout.tsx` placeholder; orders/quote prontos | formulário/revalidação/idempotência/timeout |
 | Confirmação | ❌ UI | `src/routes/orders/$orderId.tsx` placeholder | estados/recibo/snapshot/recuperação |
 | Perfil/Carteiras | ❌ UI | rotas placeholder; API/mock prontos | forms/validação/persistência |
-| Realtime app | ❌ | `src/shared/realtime/*` não ligado | connect/subscribe/reconcile/cleanup |
-| E2E/Lighthouse/Deploy | ❌🟡 | 5 specs E2E; `lighthouse/run.mjs` | cobertura obrigatória, artifacts, Vercel |
+| Realtime app | 🟡 | `src/shared/realtime/*` + `realtime-lifecycle.tsx`; binding validado em E2E | handlers de negócio/reconnect/cleanup |
+| E2E/Lighthouse/Deploy | 🟡 | 6 specs / 63 testes verdes; `lighthouse/run.mjs` | 12 cenários, visuais, Lighthouse, Vercel |
 
 ## 3) Sequência de PRs (telas primeiro, depois E2E profundo/Lighthouse)
 
@@ -62,32 +62,32 @@
 - **Aceite:** refresh/deep-link local ok; guest cart estável; sem mock fora da rede.
 
 ### PR1 — Shell + design system
-- [ ] Consultar `docs/design-system/ntfs.pen` (e `docs/design-system/ntfs-assets/`); mapear componentes/estados para tokens existentes (`globals.css`).
-- [ ] Header: navegação coerente, estado auth, ação entrar/sair, contador de carrinho real, busca desktop (entrada para catálogo).
-- [ ] Mobile nav: links reais (home/cart/profile/login), sem botão morto enganoso.
-- [ ] Componentes compartilhados: empty/error/skeleton, campo de formulário, confirm dialog/drawer com focus trap/restore.
-- [ ] Padronizar toasts/`aria-live` para sucesso/erro.
-- [ ] Revisar tokens proibidos (height/width/radius/text hardcoded).
+- [x] Consultar `docs/design-system/ntfs.pen` (e `docs/design-system/ntfs-assets/`); mapear componentes/estados para tokens existentes (`globals.css`).
+- [x] Header: navegação coerente, estado auth, ação entrar/sair, contador de carrinho real, busca desktop (entrada para catálogo).
+- [x] Mobile nav: links reais (home/cart/profile/login), sem botão morto enganoso.
+- [x] Componentes compartilhados: empty/error/skeleton, campo de formulário, confirm dialog/drawer com focus trap/restore.
+- [x] Padronizar toasts/`aria-live` para sucesso/erro.
+- [x] Revisar tokens proibidos (height/width/radius/text hardcoded).
 - **Checks:** lint/typecheck/unit/build + smoke manual 390/768/1440.
 - **Aceite:** shell responsivo sem overflow; foco visível; sem links quebrados.
 
 ### PR2 — Catálogo/Home
-- [ ] URL state completo: `q,categories,collections,networks,status,priceMin,priceMax,sort,page,pageSize`.
-- [ ] Busca desktop + mobile; filtros combináveis; mudança reseta página.
-- [ ] Paginação funcional desktop/mobile.
-- [ ] Loading skeleton/shimmer, empty, erro+retry, atualização em background.
-- [ ] Cancelar requests obsoletas (`AbortSignal`); validar cenário `slow-out-of-order`.
-- [ ] Favoritos no card: otimista + rollback + redirect login preservando retorno.
+- [x] URL state completo: `q,categories,collections,networks,status,priceMin,priceMax,sort,page,pageSize`.
+- [x] Busca desktop + mobile; filtros combináveis; mudança reseta página.
+- [x] Paginação funcional desktop/mobile.
+- [x] Loading skeleton/shimmer, empty, erro+retry, atualização em background.
+- [ ] Cancelar requests obsoletas (`AbortSignal`) — implementado; falta validar o cenário `slow-out-of-order` e histórico/back-forward em E2E (PR10).
+- [x] Favoritos no card: otimista + rollback + redirect login preservando retorno.
 - **Checks:** unit de schema/normalização + E2E smoke catálogo.
 - **Aceite:** refresh/back/forward restaura estado; API recebe params normalizados.
 
 ### PR3 — Detalhe NFT
-- [ ] Rota `/nfts/$nftId` com query por id (`getNftDetail`).
-- [ ] Galeria, dados, preço ETH string, disponibilidade, seleção de edição, quantidade com limites.
-- [ ] CTA add-to-cart/comprar (usa cart mutation + feedback).
-- [ ] Favorito no detalhe.
-- [ ] 404/recurso inexistente, edição indisponível, falha rede + retry.
-- [ ] Skeleton sem CLS.
+- [x] Rota `/nfts/$nftId` com query por id (`getNftDetail`).
+- [x] Galeria, dados, preço ETH string, disponibilidade, seleção de edição, quantidade com limites.
+- [x] CTA add-to-cart/comprar (usa cart mutation + feedback).
+- [x] Favorito no detalhe.
+- [x] 404/recurso inexistente, edição indisponível, falha rede + retry.
+- [x] Skeleton sem CLS.
 - **Checks:** unit (qty/limits) + E2E acesso direto/404.
 - **Aceite:** deep-link ok; não permite compra inválida.
 
@@ -132,7 +132,7 @@
 - **Aceite:** terminal não regride; snapshot não muda.
 
 ### PR8 — Realtime ponta a ponta
-- [ ] Conectar socket após app ready; `session.authenticate` com token atual.
+- [x] Conectar socket após app ready; `session.authenticate` com token atual.
 - [ ] Handler `nft.updated`: invalidar detail/list/cart/quote afetados.
 - [ ] Handler `order.updated`: atualizar order detail; invalidar cart quando confirmado.
 - [ ] Dedupe `event.id`; guard versão por recurso; ignorar outro `userId`; ignorar stale/terminal regression.
@@ -147,8 +147,8 @@
 - [ ] Contraste/estados não só por cor.
 - [ ] 390/768/1440 sem overflow.
 - [ ] Skeletons estáveis em catálogo, detalhe, resumo do carrinho e telas protegidas com loading.
-- [ ] `prefers-reduced-motion` para shimmer/transições.
-- [ ] Remover hardcodes proibidos.
+- [x] `prefers-reduced-motion` para shimmer/transições.
+- [x] Remover hardcodes proibidos.
 - **Checks:** lint a11y, E2E teclado/foco, revisão manual.
 - **Aceite:** sem bloqueios WCAG óbvios.
 
@@ -296,4 +296,4 @@
 - [ ] Lighthouse (3x mediana) home/detalhe mobile/desktop com artifacts
 - [ ] Vercel pública com SPA rewrite e mocks ativos
 - [ ] `README.md` e `docs/architecture.md` atualizados
-- [ ] `docs/design-system/ntfs.pen` (design da aplicação) consultado e decisões registradas
+- [x] `docs/design-system/ntfs.pen` (design da aplicação) consultado e decisões registradas
