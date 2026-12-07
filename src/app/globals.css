@@ -138,6 +138,13 @@
   --spacing-detail-action: 130px;
   --spacing-detail-buy-width: 196px;
   --spacing-detail-buybar: 168px;
+  --spacing-cart-thumb: 70px;
+  --spacing-cart-summary: 332px;
+  --spacing-cart-line: 88px;
+  --spacing-cart-col-price: 96px;
+  --spacing-cart-col-qty: 120px;
+  --spacing-cart-col-total: 110px;
+  --spacing-cart-col-remove: 40px;
   --container-auth: 500px;
   --container-mobile: 414px;
   --container-bottom-nav: 390px;

@@ -105,6 +105,17 @@ Feature/domain-first layout:
 - **Tokens:** dimensões do detalhe ficam em `globals.css` (`artwork-thumb`, `artwork-main`, `detail-hero`, `detail-sheet-overlap`, `detail-buy*`, `detail-stepper*`, `detail-dot*`, `detail-action`, `detail-buy-width`, `detail-title/price/tab`, `radius-sheet/buybar`, gradientes). Componentes não usam valores arbitrários de altura/largura/raio/texto.
 - **Testes:** unitários cobrem limites de quantidade e chips de edição (`nft-detail-quantity.test.ts`, `nft-detail-editions.test.tsx`); E2E cobre acesso direto ao deep link e o estado 404 (`src/test/e2e/nft-detail.spec.ts`) em desktop e mobile.
 
+## PR4 carrinho (implementado parcialmente)
+
+- **Referência visual:** `docs/design-system/ntfs.pen` (`Desktop / Carrinho de NFTs` / `ozPdu`, `Mobile / Carrinho de NFTs` / `eM42Q`) guiou a estrutura (lista de itens, qty, cupom, resumo da carteira, CTA). O CTA mantém o texto do Pencil "Conectar e finalizar" e navega para `/checkout` (a rota protegida faz o guard/redirect quando necessário).
+- **Dados por escopo:** `useCart` (`src/app/hooks/use-cart.ts`) lê `queryKeys.cart.current(scope)` com `AbortSignal` e escopo resolvido por `useCartScope` (guestId persistido ou userId autenticado). Mutations `useUpdateCartItem`/`useRemoveCartItem` invalidam cart/quote via `invalidateAfterCartMutation`.
+- **Quote/cupom:** `useCartQuote` (`src/app/hooks/use-cart-quote.ts`) chama `POST /cart/quote` com `couponCode` opcional, key `quote.current(cartId,coupon)`, `keepPreviousData` e sem retry para erros 4xx. Cupom inválido (`VALIDATION_ERROR`/detalhe `couponCode`) é exibido no campo; aplicar/remover atualiza o estado local e refaz a quote.
+- **Composição de linhas:** `buildCartLines` (`src/features/cart/lib/cart-lines.ts`) junta `cart.items` + `quote.items` (match `nftId+editionId`) + `NftDetail` por id (`getNftDetail`) para nome/imagem/edição/limites. Preço unitário e total de linha vêm da quote quando disponíveis; totais do resumo vêm exclusivamente da quote da API (ETH string). O identificador exibido é derivado do `nftId` (`#0001`) porque o contrato não expõe "token id" separado — desvio visual registrado.
+- **UX:** remoção imediata + toast (`notify`); qty com limites locais quando conhecidos (`availableQty`/`maxPerOrder`); loading skeleton, empty state, erro com retry e estado "Atualizando cotação...". "Colecionadores também viram" reaproveita catálogo popular e `NftCard`, excluindo itens já no carrinho.
+- **Persistência/merge:** persistência de guest cart vem do `guestId` + mock persistido; merge guest->user continua no mock (login/signup). O cliente refaz cart/quote ao trocar escopo.
+- **Realtime (pendente PR8):** não há subscription nova no carrinho; a UI depende de invalidação/refetch (`cart/quote`) já suportada pela infra.
+- **Testes:** unit `src/features/cart/lib/cart-lines.test.ts`; E2E smoke `src/test/e2e/cart.spec.ts` (add pelo detalhe, qty, cupom inválido, remover). Pendente E2E de cupom válido, persistência refresh e merge após login.
+
 ## Section 2 baseline (routing/state/layers/contracts)
 
 ### Routing
