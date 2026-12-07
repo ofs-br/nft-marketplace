@@ -65,6 +65,7 @@ Feature/domain-first layout:
 - Route search params are typed via Zod `validateSearch`; links to routes with required search must include `search`.
 - Catalog filter/sort navigation uses `resetScroll: false` so changing search params does not jump to the top of the page.
 - `src/app/main.tsx` starts the MSW worker before render when `VITE_MSW=on`; the Axios base URL comes from `VITE_API_BASE_URL` (`src/shared/config/env.ts`).
+- The app graph (`providers`, `router`, `query-client`) is imported dynamically **after** `worker.start()`. `engine.io-client` captures `globalThis.WebSocket` when its module is evaluated, and MSW patches `WebSocket` only while starting the worker. A static import would make the realtime client bypass the mock and fail the Socket.IO handshake (`websocket error`). Keep those imports inside `loadApp()` in `src/app/main.tsx`.
 - Bundled images live under `src/assets`; do not add new references to the removed `/assets/mock/*` public files.
 - Playwright and Lighthouse expect a working build/preview; keep mocks/scenarios deterministic and resettable. Focused Playwright runs use `VITE_E2E=on pnpm exec playwright test <spec> --project=chromium-desktop`.
 - Keep this document and `README.md` updated as implementation progresses.
@@ -204,6 +205,7 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 - **Idempotência:** `src/shared/lib/idempotency.ts` cria/reusa chave em `sessionStorage` por escopo + fingerprint estável (`quoteVersion`, `cartId`, `couponCode`, `wallet`). `src/shared/api/orders-client.ts` adiciona `Idempotency-Key` automaticamente no `POST /orders`.
 - **Tratamento central de erro/auth:** `http.ts` normaliza `ApiError` (status/code/details/isTransient/isAuthExpired). Em 401 de sessão expirada (com token prévio e fora de login/signup) limpa token e notifica listeners. `src/app/session-expiry-bridge.tsx` limpa caches privados TanStack Query, sincroniza auth do socket e redireciona para `/login?redirect=...` usando caminho interno seguro.
 - **Realtime lifecycle (fundação):** `src/app/realtime-lifecycle.tsx` conecta `socket.io-client` real no shell e chama `syncSocketAuth()` em mount/mudança de sessão. Logout/login/signup também sincronizam auth do socket. Subscrições de negócio/reconciliação ficam para PR8.
+- **Ordem de carregamento do socket:** o app é importado dinamicamente após o MSW (`loadApp()`), porque `engine.io-client` resolve `globalThis.WebSocket` no momento da avaliação do módulo e o MSW só faz o patch ao iniciar o worker. O teste E2E de `nft.updated` entrega o evento real pelo binding em desktop e mobile. Testes de cenário devem aguardar as queries iniciais (`networkidle`) antes de trocar de cenário, pois requests em voo consomem os contadores determinísticos de falha.
 - **Deploy/higiene:** `vercel.json` com rewrite SPA para `index.html`; README atualizado com envs Vercel. Fixtures mock sem `/assets/mock/*` (imagens de NFT usam paths estáveis; UI continua mapeando por id para assets locais em `src/assets/ntfs`).
 
 ## Limitations / deviations
