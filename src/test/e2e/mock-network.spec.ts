@@ -143,6 +143,10 @@ test('REST handlers return contract-shaped data and isolate authenticated users'
 test('scenario controls reproduce empty and transient-failure responses', async ({ page }) => {
   await page.goto('/')
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  // The app loads after MSW is ready, so wait for its initial catalog queries
+  // before switching scenarios. Otherwise those in-flight requests consume the
+  // deterministic failure counters and shift the expected statuses.
+  await page.waitForLoadState('networkidle')
 
   const results = await page.evaluate(async () => {
     const selectScenario = async (scenario: string) => {

@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { Header, type HeaderNavItem } from '@/app/components/header'
 
 const navItems: HeaderNavItem[] = [
-  { id: 'home', label: 'Início', href: '/' },
+  { id: 'home', label: 'Início', href: '/?page=1' },
   { id: 'market', label: 'Mercado', href: '/?page=1#catalogo' },
-  { id: 'collections', label: 'Coleções', href: '/?page=1#colecoes' },
-  { id: 'journal', label: 'Diário', href: '/?page=1#diario' },
+  { id: 'cart', label: 'Carrinho', href: '/cart' },
+  { id: 'profile', label: 'Perfil', href: '/profile' },
 ]
 
 describe('Header', () => {
@@ -19,12 +19,25 @@ describe('Header', () => {
     expect(markup).toContain('Navegação principal')
     expect(markup).toContain('Início')
     expect(markup).toContain('Mercado')
-    expect(markup).toContain('Coleções')
-    expect(markup).toContain('Diário')
+    expect(markup).toContain('Carrinho')
+    expect(markup).toContain('Perfil')
     expect(markup).toContain('Buscar no mercado')
-    expect(markup).toContain('Cart')
     expect(markup).toContain('Abrir carrinho de NFTs (4 itens)')
     expect(markup).toContain('Entrar')
+    // every nav item points at a real destination
+    expect(markup).toContain('href="/cart"')
+    expect(markup).toContain('href="/profile"')
+    expect(markup).not.toContain('#colecoes')
+    expect(markup).not.toContain('#diario')
+  })
+
+  it('marks the current page and keeps the active style', () => {
+    const markup = renderToStaticMarkup(
+      <Header navItems={navItems} activeItem="home" cartCount={0} />,
+    )
+
+    expect(markup).toContain('aria-current="page"')
+    expect(markup).toContain('border-primary')
   })
 
   it('uses the authenticated action label and icon', () => {
@@ -35,5 +48,14 @@ describe('Header', () => {
     expect(markup).toContain('Sair')
     expect(markup).toContain('lucide-log-out')
     expect(markup).not.toContain('Abrir carrinho de NFTs (0 itens)')
+  })
+
+  it('exposes a search entry point for the catalog', () => {
+    const markup = renderToStaticMarkup(
+      <Header navItems={navItems} onSearch={() => undefined} />,
+    )
+
+    expect(markup).toContain('Buscar no mercado')
+    expect(markup).toContain('aria-label="Buscar no mercado"')
   })
 })

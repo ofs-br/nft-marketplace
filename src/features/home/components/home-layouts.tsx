@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  Heart,
   Home,
   Search,
   ShoppingCart,
@@ -24,6 +23,8 @@ import type {
 } from "@/shared/contracts/catalog";
 import { useCatalog } from "@/app/hooks/use-catalog";
 import { nftImage } from "@/app/lib/nft-images";
+import { scrollToCatalog, scrollToTop } from "@/app/lib/scroll";
+import { Sheet } from "@/components/shared/sheet";
 import { CatalogFilters } from "@/features/catalog/components/catalog-filters";
 import { CatalogTabs } from "@/features/catalog/components/catalog-tabs";
 import {
@@ -46,7 +47,12 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
   const navigate = useNavigate({ from: "/" });
   const { facets } = useCatalog(search);
   const [query, setQuery] = useState(search.q ?? "");
+  const [prevQ, setPrevQ] = useState(search.q);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  if (prevQ !== search.q) {
+    setPrevQ(search.q);
+    setQuery(search.q ?? "");
+  }
   const updateSearch = (patch: Partial<CatalogSearch>) =>
     void navigate({
       search: (previous) => ({ ...previous, ...patch, page: 1 }),
@@ -93,6 +99,8 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
         <Button
           type="button"
           aria-label="Abrir filtros"
+          aria-expanded={filtersOpen}
+          aria-controls="mobile-catalog-filters"
           onClick={() => setFiltersOpen(true)}
           className="h-control-lg w-control-lg shrink-0 rounded-search-button bg-primary p-0 text-primary-foreground hover:bg-accent"
         >
@@ -101,55 +109,37 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
       </form>
 
       <MobileHero />
-      <CatalogTabs sort={search.sort} onChange={changeTab} variant="mobile" />
-      <MobileCatalog search={search} />
+      <section id="catalogo-mobile" aria-label="Catálogo de NFTs" className="space-y-4 scroll-mt-6">
+        <CatalogTabs sort={search.sort} onChange={changeTab} variant="mobile" />
+        <MobileCatalog search={search} />
+      </section>
       <MobileBottomNav />
 
-      {filtersOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
+      <Sheet
+        open={filtersOpen}
+        onOpenChange={setFiltersOpen}
+        title="Filtros"
+        label="Filtros do catálogo"
+        contentId="mobile-catalog-filters"
+        className="lg:hidden"
+        footer={
+          <Button
             type="button"
-            className="absolute inset-0 bg-surface-deep/55"
-            aria-label="Fechar filtros"
+            className="w-full"
             onClick={() => setFiltersOpen(false)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Filtros do catálogo"
-            className="absolute inset-x-0 bottom-0 max-h-sheet overflow-y-auto rounded-t-4xl bg-card px-6 pb-8 pt-5"
           >
-            <div className="mb-5 flex items-center justify-between">
-              <Text asChild variant="title-md">
-                <h2>Filtros</h2>
-              </Text>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-text-secondary"
-                onClick={() => setFiltersOpen(false)}
-              >
-                Fechar
-              </Button>
-            </div>
-            <CatalogFilters
-              search={search}
-              facets={facets.data}
-              onChange={updateSearch}
-              onClear={clear}
-              variant="mobile"
-            />
-            <Button
-              type="button"
-              className="mt-6 w-full"
-              onClick={() => setFiltersOpen(false)}
-            >
-              Ver resultados
-            </Button>
-          </div>
-        </div>
-      ) : null}
+            Ver resultados
+          </Button>
+        }
+      >
+        <CatalogFilters
+          search={search}
+          facets={facets.data}
+          onChange={updateSearch}
+          onClear={clear}
+          variant="mobile"
+        />
+      </Sheet>
     </div>
   );
 }
@@ -338,16 +328,17 @@ function MobileBottomNav() {
         search={{ page: 1 }}
         aria-label="Início"
         className="rounded-sm p-2"
+        onClick={() => scrollToTop()}
       >
         <Home size={16} aria-hidden="true" />
       </Link>
       <button
         type="button"
-        disabled
-        aria-label="Favoritos indisponível"
-        className="cursor-not-allowed p-2 text-text-muted"
+        aria-label="Ir para catálogo"
+        className="rounded-sm p-2 text-text-secondary hover:text-primary"
+        onClick={() => scrollToCatalog()}
       >
-        <Heart size={16} aria-hidden="true" />
+        <Search size={16} aria-hidden="true" />
       </button>
       <Link to="/cart" aria-label="Carrinho" className="rounded-sm p-2">
         <ShoppingCart size={16} aria-hidden="true" />

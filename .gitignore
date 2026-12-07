@@ -44,6 +44,10 @@ CHALLENGE.md
 # Local isolated worktrees
 .worktrees/
 
+# Playwright MCP browser artifacts
+.playwright-mcp/
+
 # Local design references (large / not for git)
 docs/design-system/
 
+/home/ofs/development/challenges/nft-marketplace/.playwright-mcp

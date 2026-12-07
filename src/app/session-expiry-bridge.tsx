@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { toast } from 'sonner'
+import { notify } from '@/shared/lib/notify'
 import { onAuthExpired } from '@/shared/api/http'
 import { buildLoginRedirect } from '@/shared/lib/guards'
 import { clearPrivateQueriesOnLogout } from '@/shared/query/invalidation'
@@ -23,7 +23,7 @@ export function SessionExpiryBridge() {
         const path = location.pathname
         if (path === '/login' || path === '/signup') return
 
-        toast.error('Sua sessão expirou. Entre novamente para continuar.')
+        notify.error('Sua sessão expirou. Entre novamente para continuar.')
         const search = typeof location.searchStr === 'string' ? location.searchStr : ''
         const hash = typeof location.hash === 'string' ? location.hash : ''
         const redirect = `${location.pathname}${search}${hash}`

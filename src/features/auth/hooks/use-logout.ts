@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { notify } from '@/shared/lib/notify'
 import { logout } from '@/shared/api/auth-client'
 import { clearAuthToken } from '@/shared/lib/storage'
 import { queryKeys } from '@/shared/query/keys'
@@ -22,7 +22,7 @@ export function useLogout({ onSuccess }: UseLogoutOptions = {}) {
       await clearPrivateQueriesOnLogout(queryClient)
       queryClient.setQueryData(queryKeys.auth.session(), null)
       syncSocketAuth()
-      toast('Você saiu da sua conta.')
+      notify.info('Você saiu da sua conta.')
       onSuccess?.()
     },
   })

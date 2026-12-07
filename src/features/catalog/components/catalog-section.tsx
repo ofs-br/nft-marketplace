@@ -1,7 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { Skeleton } from "@/components/shared/skeleton";
 import bannerImage from "@/assets/ntfs/NFT Artwork 02.png";
 import type { CatalogSearch, CatalogSort } from "@/shared/contracts/catalog";
 import { useCatalog } from "@/app/hooks/use-catalog";
@@ -18,66 +20,83 @@ const sortOptions: Array<{ value: CatalogSort | "default"; label: string }> = [
   { value: "price_desc", label: "Maior preço" },
 ];
 
-function CatalogFeedback({
-  kind,
-  onRetry,
+function CatalogSkeleton({
   variant = "desktop",
 }: {
-  kind: "loading" | "empty" | "error";
-  onRetry?: () => void;
   variant?: "desktop" | "mobile";
 }) {
-  if (kind === "loading") {
-    return (
-      <div
-        className={
-          variant === "desktop"
-            ? "grid grid-cols-3 gap-x-8 gap-y-[72px]"
-            : "grid grid-cols-2 gap-4"
-        }
-        aria-busy="true"
-        aria-label="Carregando catálogo"
-      >
-        {Array.from({ length: variant === "desktop" ? 9 : 4 }).map(
-          (_, index) => (
-            <div
-              key={index}
-              className={
-                variant === "desktop"
-                  ? "skeleton-shimmer aspect-nft-grid rounded-sm bg-card"
-                  : "skeleton-shimmer aspect-nft-mobile rounded-2xl bg-card"
-              }
-            />
-          ),
-        )}
-      </div>
-    );
-  }
-  if (kind === "error")
-    return (
-      <div
-        className="border border-outline-variant bg-card p-8 text-center"
-        role="alert"
-      >
-        <Text variant="title-md">Não foi possível carregar o catálogo.</Text>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="mt-4"
-          onClick={onRetry}
-        >
-          Tentar novamente
-        </Button>
-      </div>
-    );
+  const count = variant === "desktop" ? 9 : 4;
   return (
-    <div className="border border-outline-variant bg-card p-8 text-center">
-      <Text variant="title-md">Nenhum NFT encontrado.</Text>
-      <Text variant="body-md" tone="secondary" className="mt-2 block">
-        Tente outra busca ou remova os filtros.
-      </Text>
+    <div
+      className={
+        variant === "desktop"
+          ? "grid grid-cols-3 gap-x-8 gap-y-card-row-gap"
+          : "grid grid-cols-2 gap-4"
+      }
+      aria-busy="true"
+      aria-label="Carregando catálogo"
+    >
+      {Array.from({ length: count }).map((_, index) => (
+        <div key={index} className="min-w-0">
+          <Skeleton
+            className={
+              variant === "desktop"
+                ? "aspect-nft-card rounded-sm"
+                : "aspect-square rounded-2xl"
+            }
+          />
+          <Skeleton className="mt-3 h-4 w-4/5 rounded-sm" />
+          <Skeleton className="mt-2 h-4 w-2/5 rounded-sm" />
+        </div>
+      ))}
     </div>
+  );
+}
+
+function CatalogPagination({
+  page,
+  totalPages,
+  onChange,
+  compact = false,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (page: number) => void;
+  compact?: boolean;
+}) {
+  if (totalPages <= 1) return null;
+  return (
+    <nav
+      className={
+        compact
+          ? "mt-10 flex items-center justify-center gap-2"
+          : "mt-20 flex items-center justify-end gap-2"
+      }
+      aria-label="Paginação do catálogo"
+    >
+      {Array.from({ length: totalPages }).map((_, index) => {
+        const nextPage = index + 1;
+        const active = nextPage === page;
+        return (
+          <Button
+            key={nextPage}
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Página ${nextPage}`}
+            aria-current={active ? "page" : undefined}
+            onClick={() => onChange(nextPage)}
+            className={
+              active
+                ? "h-pagination w-pagination rounded-none bg-primary text-title-tight font-bold text-primary-foreground hover:bg-accent"
+                : "h-pagination w-pagination rounded-none text-title-tight font-normal text-foreground hover:bg-card"
+            }
+          >
+            {nextPage}
+          </Button>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -111,7 +130,7 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
   return (
     <section
       id="catalogo"
-      className="grid scroll-mt-24 grid-cols-[310px_minmax(0,1fr)] gap-12"
+      className="grid scroll-mt-24 grid-cols-[var(--spacing-catalog-sidebar)_minmax(0,1fr)] gap-12"
       aria-label="Catálogo de NFTs"
     >
       <div className="space-y-6">
@@ -164,16 +183,25 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
         </div>
 
         <div className="pt-8">
-          {catalog.isPending ? (
-            <CatalogFeedback kind="loading" />
-          ) : catalog.isError ? (
-            <CatalogFeedback
-              kind="error"
+          {catalog.isPending && !catalog.data ? (
+            <CatalogSkeleton />
+          ) : catalog.isError && !catalog.data ? (
+            <ErrorState
+              title="Não foi possível carregar o catálogo."
+              description="Verifique sua conexão e tente novamente."
               onRetry={() => void catalog.refetch()}
             />
           ) : catalog.data?.items.length ? (
-            <>
-              <div className="grid grid-cols-3 gap-x-8 gap-y-[72px]">
+            <div aria-busy={catalog.isFetching}>
+              {catalog.isError ? (
+                <ErrorState
+                  title="Não foi possível atualizar o catálogo."
+                  description="Mostrando os últimos resultados carregados."
+                  onRetry={() => void catalog.refetch()}
+                  className="mb-6"
+                />
+              ) : null}
+              <div className="grid grid-cols-3 gap-x-8 gap-y-card-row-gap">
                 {catalog.data.items.map((nft) => (
                   <NftCard
                     key={nft.id}
@@ -184,39 +212,17 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
                   />
                 ))}
               </div>
-              {catalog.data.totalPages > 1 ? (
-                <nav
-                  className="mt-20 flex items-center justify-end gap-2"
-                  aria-label="Paginação do catálogo"
-                >
-                  {Array.from({ length: catalog.data.totalPages }).map(
-                    (_, index) => {
-                      const page = index + 1;
-                      const active = page === catalog.data?.page;
-                      return (
-                        <Button
-                          key={page}
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Página ${page}`}
-                          onClick={() => changePage(page)}
-                          className={
-                            active
-                              ? "h-pagination w-pagination rounded-none bg-primary text-title-tight font-bold text-primary-foreground hover:bg-accent"
-                              : "h-pagination w-pagination rounded-none text-title-tight font-normal text-foreground hover:bg-card"
-                          }
-                        >
-                          {page}
-                        </Button>
-                      );
-                    },
-                  )}
-                </nav>
-              ) : null}
-            </>
+              <CatalogPagination
+                page={catalog.data.page}
+                totalPages={catalog.data.totalPages}
+                onChange={changePage}
+              />
+            </div>
           ) : (
-            <CatalogFeedback kind="empty" />
+            <EmptyState
+              title="Nenhum NFT encontrado."
+              description="Tente outra busca ou remova os filtros."
+            />
           )}
         </div>
       </div>
@@ -250,37 +256,61 @@ function FeaturedBanner() {
 }
 
 export function MobileCatalog({ search }: { search: CatalogSearch }) {
+  const navigate = useNavigate({ from: "/" });
   const { catalog } = useCatalog(search);
   const favorites = useFavorites(
     `/?${new URLSearchParams({ page: String(search.page ?? 1) }).toString()}`,
   );
+  const changePage = (page: number) =>
+    void navigate({ search: (previous) => ({ ...previous, page }) });
 
-  if (catalog.isPending)
-    return <CatalogFeedback kind="loading" variant="mobile" />;
-  if (catalog.isError)
+  if (catalog.isPending && !catalog.data)
+    return <CatalogSkeleton variant="mobile" />;
+  if (catalog.isError && !catalog.data)
     return (
-      <CatalogFeedback
-        kind="error"
-        variant="mobile"
+      <ErrorState
+        title="Não foi possível carregar o catálogo."
+        description="Verifique sua conexão e tente novamente."
         onRetry={() => void catalog.refetch()}
       />
     );
   if (!catalog.data?.items.length)
-    return <CatalogFeedback kind="empty" variant="mobile" />;
+    return (
+      <EmptyState
+        title="Nenhum NFT encontrado."
+        description="Tente outra busca ou remova os filtros."
+      />
+    );
 
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-6">
-      {catalog.data.items.map((nft) => (
-        <NftCard
-          key={nft.id}
-          nft={nft}
-          favorite={favorites.isFavorite(nft.id)}
-          favoritePending={favorites.isPending}
-          onToggleFavorite={() => favorites.toggleFavorite(nft)}
-          variant="mobile"
-          badgeLabel={nft.availableQty <= 2 ? "RARO" : undefined}
+    <div aria-busy={catalog.isFetching}>
+      {catalog.isError ? (
+        <ErrorState
+          title="Não foi possível atualizar o catálogo."
+          description="Mostrando os últimos resultados carregados."
+          onRetry={() => void catalog.refetch()}
+          className="mb-4"
         />
-      ))}
+      ) : null}
+      <div className="grid grid-cols-2 gap-x-4 gap-y-6">
+        {catalog.data.items.map((nft) => (
+          <NftCard
+            key={nft.id}
+            nft={nft}
+            favorite={favorites.isFavorite(nft.id)}
+            favoritePending={favorites.isPending}
+            onToggleFavorite={() => favorites.toggleFavorite(nft)}
+            variant="mobile"
+            badgeLabel={nft.availableQty <= 2 ? "RARO" : undefined}
+          />
+        ))}
+      </div>
+      <CatalogPagination
+        page={catalog.data.page}
+        totalPages={catalog.data.totalPages}
+        onChange={changePage}
+        compact
+      />
     </div>
   );
 }
