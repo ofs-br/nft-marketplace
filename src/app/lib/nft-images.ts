@@ -13,7 +13,20 @@ import artwork12 from '@/assets/ntfs/NFT Artwork 12.png'
 
 const nftImages = [artwork01, artwork02, artwork03, artwork04, artwork05, artwork06, artwork07, artwork08, artwork09, artwork10, artwork11, artwork12]
 
+function imageIndex(value: string) {
+  const match = /nft[-_](\d+)/i.exec(value)
+  return match ? Number(match[1]) - 1 : Number.NaN
+}
+
 export function nftImage(nftId: string, fallback: string) {
-  const index = Number(nftId.replace('nft_', '')) - 1
-  return nftImages[index] ?? fallback
+  return nftImages[imageIndex(nftId)] ?? fallback
+}
+
+/**
+ * Mock gallery entries are network data shaped as `/images/nft-03.png`. The
+ * bundled artworks are the source of truth for rendering, so resolve the index
+ * from either form and fall back to the API path when it does not match.
+ */
+export function nftGalleryImage(path: string, fallback: string) {
+  return nftImages[imageIndex(path)] ?? fallback
 }
