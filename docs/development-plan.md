@@ -92,14 +92,14 @@
 - **Aceite:** deep-link ok; não permite compra inválida.
 
 ### PR4 — Carrinho
-- [ ] `useCart`/`useQuote` por escopo (guest/user).
-- [ ] UI itens: editar qty, remover, subtotal por linha.
-- [ ] Cupom aplicar/remover + erros `coupon-invalid`.
-- [ ] Resumo da quote: subtotal, desconto, taxa de rede, total.
-- [ ] Persistência refresh; merge/preservação ao autenticar (invalidate/refetch).
-- [ ] Atualizar com `nft.updated` (marcar quote stale, pedir recotação).
-- **Checks:** unit money/quote merge + E2E carrinho/cupom/persistência.
-- **Aceite:** totais batem com API; itens preservados após login.
+- [x] `useCart`/`useCartQuote` por escopo (guest/user) com TanStack Query e `AbortSignal`.
+- [x] UI itens: editar qty, remover imediato + toast, preço/total por linha.
+- [x] Cupom aplicar/remover + erro de validação (`couponCode`) exibido no campo.
+- [x] Resumo da quote: subtotal, desconto, taxa de rede, total (fonte: API quote).
+- [x] Persistência/merge base: escopo guest/user + invalidação/refetch; merge guest no mock no login/signup. (falta E2E dedicado refresh/login merge)
+- [ ] Atualizar com `nft.updated` (marcar quote stale, pedir recotação) — depende handlers PR8; UI já refaz fetch por invalidação.
+- **Checks:** lint/typecheck/unit/build + E2E smoke carrinho (qty/cupom inválido/remoção). Pendente: E2E cupom válido/persistência/merge-login.
+- **Aceite parcial:** totais batem com API; fluxos principais no UI; cenários E2E completos ficam para PR10.
 
 ### PR5 — Perfil + Carteiras
 - [ ] Perfil: GET/PUT dados, avatar, validação, erros por campo.
