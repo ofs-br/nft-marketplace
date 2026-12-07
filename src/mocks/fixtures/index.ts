@@ -20,7 +20,7 @@ import type {
 import { hashPassword } from '@/mocks/lib/password'
 import type { ScenarioId } from '@/mocks/scenarios'
 
-export const MOCK_SCHEMA_VERSION = 3
+export const MOCK_SCHEMA_VERSION = 4
 export const SEEDED_AT = '2026-12-01T00:00:00.000Z'
 export const DEMO_PASSWORD = 'password123'
 
@@ -336,6 +336,10 @@ export function createSeedData(): SeedData {
 
   nftSeeds.forEach((seed, index) => {
     const imageUrl = `/images/nft-${String(index + 1).padStart(2, '0')}.png`
+    const gallery = Array.from({ length: 4 }, (_, offset) => {
+      const galleryIndex = (index + offset) % nftSeeds.length
+      return `/images/nft-${String(galleryIndex + 1).padStart(2, '0')}.png`
+    })
     nfts[seed.id] = {
       id: seed.id,
       slug: seed.slug,
@@ -345,7 +349,7 @@ export function createSeedData(): SeedData {
       category: seed.category,
       network: seed.network,
       imageUrl,
-      gallery: [imageUrl],
+      gallery,
       status: seed.status,
       createdAt: seed.createdAt,
       popularity: seed.popularity,
