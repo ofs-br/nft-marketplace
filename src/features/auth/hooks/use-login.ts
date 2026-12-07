@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { notify } from '@/shared/lib/notify'
 import { login } from '@/shared/api/auth-client'
 import type { AuthResponse } from '@/shared/contracts/auth'
 import { setAuthToken } from '@/shared/lib/storage'
@@ -29,7 +29,7 @@ export function useLogin({ onSuccess }: UseLoginOptions = {}) {
         queryClient.invalidateQueries({ queryKey: queryKeys.orders.all() }),
       ])
 
-      toast.success('Login realizado com sucesso.', {
+      notify.success('Login realizado com sucesso.', {
         description: 'Bem-vindo de volta.',
       })
       syncSocketAuth()

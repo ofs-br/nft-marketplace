@@ -40,7 +40,10 @@
   --gradient-featured-image: linear-gradient(180deg, #2f1d15 0%, #241612 100%);
   --gradient-featured-glow: linear-gradient(145.46deg, rgba(210, 138, 76, 0.3) 0%, rgba(210, 138, 76, 0) 100%);
   --gradient-nft-card: linear-gradient(143.28deg, #241612 0%, #2f1d15 100%);
+  --gradient-detail-hero: linear-gradient(216.72deg, #241612 0%, #2f1d15 100%);
+  --gradient-buy: linear-gradient(176.79deg, #d28a4c 0%, rgba(210, 138, 76, 0.8) 100%);
   --shadow-inset-border: inset 0 0 0 1px #3f2319;
+  --shadow-slider-ring: 0 0 0 6px transparent;
 }
 
 @theme inline {
@@ -100,6 +103,10 @@
   --spacing-icon-xl: 40px;
   --spacing-header: 64px;
   --spacing-nav: 56px;
+  --spacing-header-search: 200px;
+  --spacing-tabs-inset: 3px;
+  --spacing-catalog-sidebar: 310px;
+  --spacing-card-row-gap: 72px;
   --spacing-hairline: 4px;
   --spacing-auth-footer: 10px;
   --spacing-auth-dialog-signup: 656px;
@@ -114,11 +121,30 @@
   --spacing-glow: 45px;
   --spacing-slider-thumb: 15px;
   --spacing-sheet: 85vh;
+  --spacing-artwork-thumb: 100px;
+  --spacing-artwork-main: 444px;
+  --spacing-detail-hero: 506px;
+  --spacing-detail-sheet-overlap: 114px;
+  --spacing-detail-buy: 60px;
+  --spacing-detail-buy-icon: 60px;
+  --spacing-detail-stepper: 33px;
+  --spacing-detail-stepper-height: 50px;
+  --spacing-detail-mobile-stepper: 20px;
+  --spacing-detail-mobile-stepper-height: 30px;
+  --spacing-detail-chip-height: 28px;
+  --spacing-detail-round: 35px;
+  --spacing-detail-dot: 7px;
+  --spacing-detail-dot-active: 28px;
+  --spacing-detail-action: 130px;
+  --spacing-detail-buy-width: 196px;
+  --spacing-detail-buybar: 168px;
   --container-auth: 500px;
   --container-mobile: 414px;
   --container-bottom-nav: 390px;
   --container-hero-copy: 600px;
   --container-hero-description: 557px;
+  --container-detail-gallery: 573px;
+  --container-detail-copy: 595px;
   --aspect-nft-grid: 0.86;
   --aspect-nft-mobile: 0.72;
   --aspect-nft-featured: 0.84;
@@ -168,6 +194,12 @@
   --text-overline--line-height: 12px;
   --text-tab: 20px;
   --text-tab--line-height: 16px;
+  --text-detail-title: 28px;
+  --text-detail-title--line-height: 37px;
+  --text-detail-price: 22px;
+  --text-detail-price--line-height: 28px;
+  --text-detail-tab: 17px;
+  --text-detail-tab--line-height: 16px;
   --leading-hero-title: 1.628;
   --leading-hero-body: 1.714;
   --leading-hero-label: 1.43;
@@ -185,6 +217,8 @@
   --radius-cta: 6px;
   --radius-search: 10px;
   --radius-search-button: 14px;
+  --radius-sheet: 31px;
+  --radius-buybar: 40px;
   --radius-full: 9999px;
 }
 

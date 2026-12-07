@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { notify } from '@/shared/lib/notify'
 import facebookIcon from '@/assets/icons/facebook.svg'
 import googleIcon from '@/assets/icons/google.svg'
 import { Button } from '@/components/ui/button'
@@ -40,7 +40,7 @@ export function SocialAuthButtons({ className }: { className?: string }) {
             variant="outline"
             className="h-control w-full justify-center gap-3 rounded-control border-input bg-transparent px-0 font-mono text-meta font-medium text-text-secondary hover:bg-surface-raised hover:text-foreground"
             onClick={() =>
-              toast(`O login com ${provider.name} estará disponível em breve.`)
+              notify.info(`O login com ${provider.name} estará disponível em breve.`)
             }
           >
             <img

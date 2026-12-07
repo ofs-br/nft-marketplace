@@ -22,7 +22,7 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
           <SliderPrimitive.Thumb
             key={index}
             aria-label={thumbLabels[index] ?? `Valor ${index + 1}`}
-            className="block h-slider-thumb w-slider-thumb rounded-full border-(length:--border-width-thick) border-background bg-primary shadow-[0_0_0_6px_transparent] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-50"
+            className="block h-slider-thumb w-slider-thumb rounded-full border-(length:--border-width-thick) border-background bg-primary shadow-[var(--shadow-slider-ring)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderPrimitive.Root>

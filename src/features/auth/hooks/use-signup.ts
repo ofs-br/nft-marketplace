@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
+import { notify } from '@/shared/lib/notify'
 import { signup } from '@/shared/api/auth-client'
 import type { AuthResponse } from '@/shared/contracts/auth'
 import { setAuthToken } from '@/shared/lib/storage'
@@ -29,7 +29,7 @@ export function useSignup({ onSuccess }: UseSignupOptions = {}) {
         queryClient.invalidateQueries({ queryKey: queryKeys.orders.all() }),
       ])
 
-      toast.success('Conta criada com sucesso.', {
+      notify.success('Conta criada com sucesso.', {
         description: 'Você já está conectado.',
       })
       syncSocketAuth()

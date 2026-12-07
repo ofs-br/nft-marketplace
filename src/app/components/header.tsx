@@ -1,4 +1,10 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
 import { LogIn, LogOut, Menu, Search, ShoppingCart, X } from "lucide-react";
 import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
@@ -9,16 +15,26 @@ export interface HeaderNavItem {
   href: string;
 }
 
+export interface HeaderLinkTarget {
+  id: string;
+  href: string;
+}
+
 export interface HeaderProps {
   navItems: readonly HeaderNavItem[];
   activeItem?: string;
   cartCount?: number;
   isAuthenticated?: boolean;
   brandHref?: string;
-  onSearch?: () => void;
-  onCartClick?: () => void;
+  /** Submits a catalog query; the shell routes it to the catalog URL. */
+  onSearch?: (query: string) => void;
   onAuthClick?: () => void;
-  onNavigate?: (item: HeaderNavItem) => void;
+  /**
+   * Called instead of the browser default navigation so the shell can keep
+   * everything inside the router. Anchors keep their real `href`, so links
+   * still work when the callback is absent.
+   */
+  onNavigate?: (target: HeaderLinkTarget) => void;
 }
 
 function NavigationItems({
@@ -29,7 +45,7 @@ function NavigationItems({
 }: {
   items: readonly HeaderNavItem[];
   activeItem?: string;
-  onNavigate?: (item: HeaderNavItem) => void;
+  onNavigate?: (target: HeaderLinkTarget) => void;
   onSelect?: () => void;
 }) {
   return (
@@ -51,10 +67,7 @@ function NavigationItems({
                   : "border-transparent hover:text-foreground"
               }`}
               aria-current={active ? "page" : undefined}
-              onClick={() => {
-                onNavigate?.(item);
-                onSelect?.();
-              }}
+              onClick={(event) => handleLinkClick(event, item, onNavigate, onSelect)}
             >
               {item.label}
             </a>
@@ -65,6 +78,19 @@ function NavigationItems({
   );
 }
 
+function handleLinkClick(
+  event: MouseEvent<HTMLAnchorElement>,
+  target: HeaderLinkTarget,
+  onNavigate?: (target: HeaderLinkTarget) => void,
+  onSelect?: () => void,
+) {
+  if (onNavigate) {
+    event.preventDefault();
+    onNavigate(target);
+  }
+  onSelect?.();
+}
+
 export function Header({
   navItems,
   activeItem,
@@ -72,11 +98,13 @@ export function Header({
   isAuthenticated = false,
   brandHref = "/",
   onSearch,
-  onCartClick,
   onAuthClick,
   onNavigate,
 }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -87,7 +115,22 @@ export function Header({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
 
-  const cartLabel = "Cart";
+  useEffect(() => {
+    if (searchOpen) searchInputRef.current?.focus();
+  }, [searchOpen]);
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setSearchQuery("");
+  };
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    closeSearch();
+    onSearch?.(query);
+  };
+
   const AuthIcon = isAuthenticated ? LogOut : LogIn;
 
   return (
@@ -98,15 +141,17 @@ export function Header({
             href={brandHref}
             className="flex items-center gap-gutter-sm rounded-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label="KURIO início"
+            onClick={(event) =>
+              handleLinkClick(event, { id: "brand", href: brandHref }, onNavigate)
+            }
           >
-            {/* <span className="inline-block h-icon-2xs w-icon-2xs rounded-full bg-primary" aria-hidden="true" /> */}
             <span className="tracking-tight">KURIO</span>
           </a>
         </Text>
 
         <nav
           aria-label="Navegação principal"
-          className="hidden items-center gap-gutter-xl md:flex"
+          className={`items-center gap-gutter-xl ${searchOpen ? "hidden" : "hidden md:flex"}`}
         >
           <NavigationItems
             items={navItems}
@@ -116,22 +161,62 @@ export function Header({
         </nav>
 
         <div className="flex items-center gap-gutter-sm">
-          <Button
-            variant="icon"
-            size="icon"
-            type="button"
-            aria-label="Buscar no mercado"
-            onClick={onSearch}
-          >
-            <Search size={20} strokeWidth={1.6} aria-hidden="true" />
-          </Button>
+          {searchOpen ? (
+            <form
+              role="search"
+              onSubmit={handleSearchSubmit}
+              className="hidden md:flex md:items-center md:gap-2"
+            >
+              <label className="flex h-control min-w-0 items-center gap-2 rounded-control border border-outline bg-surface-card px-3">
+                <Search
+                  size={16}
+                  className="shrink-0 text-secondary"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") closeSearch();
+                  }}
+                  aria-label="Buscar no catálogo"
+                  placeholder="Buscar no catálogo"
+                  className="w-header-search min-w-0 bg-transparent font-mono text-body-sm text-foreground outline-none placeholder:text-secondary"
+                />
+              </label>
+              <Button
+                type="button"
+                variant="icon"
+                size="icon"
+                aria-label="Fechar busca"
+                onClick={closeSearch}
+              >
+                <X size={16} strokeWidth={1.6} aria-hidden="true" />
+              </Button>
+            </form>
+          ) : (
+            <Button
+              type="button"
+              variant="icon"
+              size="icon"
+              aria-label="Buscar no mercado"
+              className="hidden md:inline-flex"
+              onClick={() => setSearchOpen(true)}
+            >
+              <Search size={20} strokeWidth={1.6} aria-hidden="true" />
+            </Button>
+          )}
 
           <Button asChild variant="icon" size="icon" className="relative">
             <a
               href="/cart"
-              aria-label={cartLabel}
+              aria-label="Carrinho"
               aria-describedby={cartCount > 0 ? "kurio-cart-count" : undefined}
-              onClick={onCartClick}
+              onClick={(event) =>
+                handleLinkClick(event, { id: "cart", href: "/cart" }, onNavigate)
+              }
             >
               <ShoppingCart size={20} strokeWidth={1.6} aria-hidden="true" />
               {cartCount > 0 ? (

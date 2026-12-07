@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
+import { notify } from '@/shared/lib/notify'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -113,7 +113,7 @@ export function LoginForm({ className, onSuccess }: LoginFormProps) {
           <button
             type="button"
             onClick={() =>
-              toast('A recuperação de senha estará disponível em breve.')
+              notify.info('A recuperação de senha estará disponível em breve.')
             }
             className="rounded-sm font-mono text-helper text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
