@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { Header, type HeaderLinkTarget, type HeaderNavItem } from "@/app/components/header";
 import { ConfirmDialog } from "@/components/shared/confirm";
+import { Footer } from "@/components/shared/footer";
 import type { RouterAppContext } from "@/app/router";
 import { RealtimeLifecycle } from "@/app/realtime-lifecycle";
 import { SessionExpiryBridge } from "@/app/session-expiry-bridge";
@@ -122,6 +123,8 @@ function RootLayout() {
       >
         <Outlet />
       </main>
+
+      <Footer />
 
       <ConfirmDialog
         open={logoutConfirmOpen}

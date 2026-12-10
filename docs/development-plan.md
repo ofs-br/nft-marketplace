@@ -68,6 +68,7 @@
 - [x] Componentes compartilhados: empty/error/skeleton, campo de formulário, confirm dialog/drawer com focus trap/restore.
 - [x] Padronizar toasts/`aria-live` para sucesso/erro.
 - [x] Revisar tokens proibidos (height/width/radius/text hardcoded).
+- [x] Footer desktop: componente separado em `src/components/shared/footer.tsx`, tokens em `globals.css`, renderizado em todas as páginas Desktop via `__root.tsx` (`hidden lg:block`). (branch `feat/footer`)
 - **Checks:** lint/typecheck/unit/build + smoke manual 390/768/1440.
 - **Aceite:** shell responsivo sem overflow; foco visível; sem links quebrados.
 
@@ -297,4 +298,5 @@
 - [ ] Lighthouse (3x mediana) home/detalhe mobile/desktop com artifacts
 - [ ] Vercel pública com SPA rewrite e mocks ativos
 - [ ] `README.md` e `docs/architecture.md` atualizados
+- [x] Footer desktop em todas as páginas Desktop, com tokens do design system (branch `feat/footer`)
 - [x] `docs/design-system/ntfs.pen` (design da aplicação) consultado e decisões registradas
