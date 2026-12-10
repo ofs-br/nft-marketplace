@@ -20,7 +20,7 @@ import type {
 import { hashPassword } from '@/mocks/lib/password'
 import type { ScenarioId } from '@/mocks/scenarios'
 
-export const MOCK_SCHEMA_VERSION = 4
+export const MOCK_SCHEMA_VERSION = 5
 export const SEEDED_AT = '2026-12-01T00:00:00.000Z'
 export const DEMO_PASSWORD = 'password123'
 
@@ -292,10 +292,15 @@ export function createSeedData(): SeedData {
 
   for (const seed of userSeeds) {
     users[seed.id] = { ...seed, passwordHash: hashPassword(DEMO_PASSWORD) }
+    const username = seed.email.split('@')[0]?.replace(/[^a-z0-9._-]/g, '') || seed.id
     profiles[seed.id] = {
       userId: seed.id,
       name: seed.name,
+      username,
       email: seed.email,
+      phone: seed.id === 'usr_ava' ? '+55 (11) 98421-3090' : '+55 (21) 99710-4422',
+      ensName: username,
+      walletNickname: 'Principal',
       ...(seed.avatarUrl ? { avatarUrl: seed.avatarUrl } : {}),
       bio: seed.id === 'usr_ava' ? 'Collecting light, code and quiet landscapes.' : 'Gaming collectibles and generative art.',
       updatedAt: seed.createdAt,
@@ -305,26 +310,44 @@ export function createSeedData(): SeedData {
   wallets.wal_ava_primary = {
     id: 'wal_ava_primary',
     userId: 'usr_ava',
-    label: 'Ava primary',
+    label: 'Carteira principal',
+    nickname: 'Principal',
     address: '0xA11CE00000000000000000000000000000000001',
     network: 'Ethereum',
+    profileName: 'Ava Chen',
+    walletType: 'self-custody',
+    referralCode: 'AVA10',
+    email: 'ava@example.com',
+    ensName: 'ava',
     isPrimary: true,
-  }
-  wallets.wal_ava_secondary = {
-    id: 'wal_ava_secondary',
-    userId: 'usr_ava',
-    label: 'Ava savings',
-    address: '0xA11CE00000000000000000000000000000000002',
-    network: 'Polygon',
-    isPrimary: false,
   }
   wallets.wal_leo_primary = {
     id: 'wal_leo_primary',
     userId: 'usr_leo',
-    label: 'Leo primary',
+    label: 'Carteira principal',
+    nickname: 'Principal',
     address: '0xB0B0000000000000000000000000000000000001',
     network: 'Ethereum',
+    profileName: 'Leo Martins',
+    walletType: 'self-custody',
+    referralCode: 'LEO10',
+    email: 'leo@example.com',
+    ensName: 'leo',
     isPrimary: true,
+  }
+  wallets.wal_leo_secondary = {
+    id: 'wal_leo_secondary',
+    userId: 'usr_leo',
+    label: 'Carteira secundária',
+    nickname: 'Reserva',
+    address: '0xB0B0000000000000000000000000000000000002',
+    network: 'Polygon',
+    profileName: 'Leo Martins',
+    walletType: 'self-custody',
+    referralCode: 'LEO10',
+    email: 'leo@example.com',
+    ensName: 'leo',
+    isPrimary: false,
   }
 
   favorites['usr_ava:nft_01'] = { userId: 'usr_ava', nftId: 'nft_01', createdAt: '2026-11-29T10:00:00.000Z' }

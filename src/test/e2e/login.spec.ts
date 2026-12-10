@@ -113,7 +113,7 @@ test.describe('login modal', () => {
       await expect(page).toHaveURL(/\/\?page=1$/)
     } else {
       await expect(page).toHaveURL(/\/profile$/)
-      await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Perfil do colecionador' })).toBeVisible()
     }
   })
 

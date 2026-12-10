@@ -2,6 +2,7 @@ import type { CatalogNetwork, NftStatus } from '@/shared/contracts/catalog'
 import type { OrderStatus } from '@/shared/contracts/events'
 import type { CheckoutWallet } from '@/shared/contracts/orders'
 import type { QuoteCouponStatus } from '@/shared/contracts/quote'
+import type { WalletNetwork, WalletType } from '@/shared/contracts/wallets'
 import type { ScenarioId } from '@/mocks/scenarios'
 
 export interface UserRecord {
@@ -124,15 +125,26 @@ export interface WalletRecord {
   id: string
   userId: string
   label: string
+  nickname?: string
   address: string
-  network: string
+  network: WalletNetwork
+  profileName?: string
+  secondaryAddress?: string
+  walletType?: WalletType
+  referralCode?: string
+  email?: string
+  ensName?: string
   isPrimary: boolean
 }
 
 export interface ProfileRecord {
   userId: string
   name: string
+  username?: string
   email: string
+  phone?: string
+  ensName?: string
+  walletNickname?: string
   avatarUrl?: string
   bio?: string
   updatedAt?: string
