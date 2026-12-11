@@ -59,7 +59,8 @@ function RootLayout() {
   // Home and NFT detail have their own mobile composition (search bar / hero
   // with back action), so the desktop header is the only shell they need on
   // large screens.
-  const headerDesktopOnly = homeRoute || pathname.startsWith("/nfts/");
+  const headerDesktopOnly =
+    homeRoute || pathname.startsWith("/nfts/") || pathname === "/checkout";
 
   const handleAuthClick = () => {
     if (isAuthenticated) {
@@ -119,7 +120,13 @@ function RootLayout() {
       </div>
       <main
         id="main-content"
-        className={homeRoute ? "mx-auto w-full max-w-kurio px-page-margin py-gutter-xl max-lg:px-4 max-lg:py-4" : "mx-auto w-full max-w-kurio px-page-margin py-gutter-xl"}
+        className={
+          pathname === "/checkout"
+            ? "mx-auto w-full p-0"
+            : homeRoute
+              ? "mx-auto w-full max-w-kurio px-page-margin py-gutter-xl max-lg:px-4 max-lg:py-4"
+              : "mx-auto w-full max-w-kurio px-page-margin py-gutter-xl"
+        }
       >
         <Outlet />
       </main>

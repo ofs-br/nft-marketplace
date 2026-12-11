@@ -108,7 +108,7 @@ function CheckoutPage() {
   // Estado de carregamento: esqueleto estável sem CLS
   if (isCartLoading || isQuoteLoading || isWalletsLoading) {
     return (
-      <main className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
+      <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
         <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-page-gap)]">
           <div>
             <Text variant="headline-lg" className="font-bold text-foreground">
@@ -133,14 +133,14 @@ function CheckoutPage() {
             <Skeleton className="h-8 w-full md:w-auto rounded-control" />
           </div>
         </div>
-      </main>
+      </div>
     )
   }
 
   // Carrinho vazio: não há o que finalizar
   if (!cart || cart.items.length === 0) {
     return (
-      <main className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
+      <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
         <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-page-gap)]">
           <div>
             <Text variant="headline-lg" className="font-bold text-foreground">
@@ -152,7 +152,7 @@ function CheckoutPage() {
             description="Adicione itens ao carrinho antes de finalizar a compra."
           />
         </div>
-      </main>
+      </div>
     )
   }
 
@@ -161,7 +161,7 @@ function CheckoutPage() {
   }
 
   return (
-    <main className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
+    <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
       <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-page-gap)]">
         <Form {...form}>
           {/* Header Row */}
@@ -580,6 +580,6 @@ function CheckoutPage() {
           novamente.
         </div>
       )}
-    </main>
+    </div>
   )
 }
