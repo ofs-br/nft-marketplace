@@ -1,175 +1,114 @@
-# Workflow de desenvolvimento
+# Workflow de Desenvolvimento — NFT Marketplace
 
-Processo obrigatório para todas as tarefas do NFT Marketplace (Kurio). Este arquivo é a fonte única do processo; o resumo operacional para agentes fica em `AGENTS.md`.
+Este documento formaliza as regras de trabalho para cada tarefa desenvolvida no repositório do NFT Marketplace. Aplica-se a funcionalidades, correções, documentação e quaisquer alterações de código.
 
-## Escopo
+---
 
-Aplica-se a qualquer mudança no repositório: funcionalidade, correção, refatoração, testes, documentação ou tarefa de manutenção.
+## 1. Antes de começar qualquer tarefa
 
-## Regras não negociáveis
+Sempre que uma nova tarefa for iniciada, **deve ser criada uma nova branch** antes de escrever qualquer código. Nunca desenvolva diretamente na branch `develop`.
 
-1. Toda tarefa começa em uma branch criada a partir de `develop` atualizado (`git pull`).
-2. Nunca commitar ou pushar diretamente em `develop` ou `main`.
-3. Antes de commitar, pedir autorização explícita ao responsável. A autorização cobre commit + push da branch + abertura do PR; **não** cobre o merge.
-4. Ao concluir a tarefa, atualizar `docs/development-plan.md` marcando como concluído apenas o que tem evidência (código, teste ou PR).
-5. O PR sempre tem base `develop` e precisa de CI verde. O merge é feito por uma pessoa, via **squash**, após review.
-6. Não usar `git push --force`, não reescrever commits já publicados e não mergear sem CI verde.
+---
 
-## 1. Criar a branch
+## 2. Base da branch
 
-```bash
-git checkout develop
-git pull origin develop
-git checkout -b feat/<slug>
-```
+Toda nova branch deve ser criada a partir da branch **`develop`**.
 
-Prefixos:
-
-| Prefixo     | Uso                                      |
-| ----------- | ---------------------------------------- |
-| `feat/`     | nova funcionalidade                      |
-| `fix/`      | correção de bug                          |
-| `chore/`    | manutenção, configuração, dependências   |
-| `docs/`     | documentação                             |
-| `test/`     | testes                                   |
-| `refactor/` | refatoração sem mudança de comportamento |
-
-Regras: slug curto em kebab-case e descritivo; uma tarefa por branch. Exemplos: `feat/profile-wallets`, `fix/cart-coupon-validation`, `docs/development-workflow`.
-
-## 2. Desenvolver
-
-- Consultar antes de implementar: `docs/challenge.md`, `docs/architecture.md`, `docs/development-plan.md` e o design em `docs/design-system/`.
-- Respeitar as constraints de `AGENTS.md`: mocks apenas na camada de rede (MSW + Socket.IO binding), dinheiro como string decimal, quantidades inteiras, cotação da API é final, criação de pedido idempotente, isolamento por usuário/sessão e tokens de `src/app/globals.css`.
-- Não incluir no commit: `.env`, artefatos de build, reports, worktrees ou arquivos locais.
-
-## 3. Verificar antes de pedir commit
-
-```bash
-pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build
-```
-
-Quando a tarefa alterar um fluxo coberto por E2E, rodar também a suíte completa ou o spec afetado:
-
-```bash
-VITE_E2E=on pnpm exec playwright test <spec> --project=chromium-desktop
-```
-
-Corrigir as falhas antes de pedir autorização. Não commitar com checks vermelhos.
-
-## 4. Atualizar o plano
-
-Em `docs/development-plan.md`:
-
-- marcar `[x]` somente itens concluídos e comprovados;
-- manter `[ ]` nos itens parciais, descrevendo o que falta;
-- atualizar a tabela **Estado atual** quando o status da área mudar;
-- registrar a branch/PR correspondente na tabela **Sequência de PRs** (ex.: `#12`);
-- marcar o checklist final (seção 9) apenas quando o item estiver de fato entregue.
-
-Atualizar `docs/architecture.md` sempre que houver decisão, desvio de design ou mudança de contrato/cache.
-
-## 5. Pedir autorização para commit
-
-Enviar uma mensagem curta com:
-
-- resumo do que foi feito;
-- arquivos alterados;
-- comandos de verificação executados e resultado;
-- itens do plano marcados;
-- riscos, desvios ou pendências.
-
-Só executar os passos 6 e 7 depois de uma autorização explícita. Ajustes solicitados devem ser feitos e verificados antes do commit.
-
-## 6. Commitar e publicar
-
-Commits atômicos em [Conventional Commits](https://www.conventionalcommits.org/):
-
-```text
-tipo(escopo): descrição no imperativo
-```
-
-Exemplos: `feat(cart): add coupon validation`, `fix(auth): preserve redirect after session expiry`, `docs(workflow): document branch and PR rules`.
-
-```bash
-git add <arquivos>
-git commit -m "tipo(escopo): descrição"
-git push -u origin feat/<slug>
-```
-
-Não usar `git add -A` às cegas; revisar `git status` e `git diff` antes de commitar.
-
-## 7. Abrir o PR
-
-```bash
-gh pr create --base develop --head feat/<slug> \
-  --title "tipo(escopo): descrição" \
-  --body-file <arquivo-ou-heredoc>
-```
-
-Template de descrição:
-
-```markdown
-## Resumo
-
-<!-- O que muda e por quê -->
-
-## Plano atualizado
-
-<!-- Itens de docs/development-plan.md marcados e evidência -->
-
-## Como testar
-
-<!-- Passos manuais e comandos -->
-
-## Riscos e desvios
-
-<!-- Limitações, decisões e follow-ups -->
-
-## Checklist
-
-- [ ] `pnpm lint`
-- [ ] `pnpm typecheck`
-- [ ] `pnpm test:unit`
-- [ ] `pnpm build`
-- [ ] `pnpm test:e2e` (quando aplicável)
-```
-
-- PR pequeno, mergeável e sem trabalho em andamento (WIP).
-- Acompanhar o CI com `gh pr checks --watch` e corrigir falhas antes de pedir review.
-
-## 8. Review e merge (humano)
-
-1. Uma pessoa revisa o PR; o agente apenas faz os ajustes solicitados.
-2. Com CI verde e aprovação, o merge em `develop` é feito via **squash merge**.
-3. Deletar a branch após o merge.
-4. Atualizar o clone local:
+Antes de criar a branch, **sempre atualize** a `develop` local:
 
 ```bash
 git checkout develop
 git pull origin develop
-git branch -d feat/<slug>
 ```
 
-O agente não faz merge sem autorização humana explícita.
+---
 
-## Checklist rápido
+## 3. Nome da branch
 
-Copiar no início e no fim da tarefa:
+O nome da branch deve ser **claro e específico**, refletindo a tarefa a ser desenvolvida. Deve incluir:
 
-- [ ] branch criada a partir de `develop` atualizado
-- [ ] implementação concluída
-- [ ] `docs/development-plan.md` atualizado com evidência
-- [ ] docs de arquitetura atualizadas (se aplicável)
-- [ ] lint, typecheck, unit e build verdes
-- [ ] E2E verde quando aplicável
-- [ ] autorização de commit pedida e recebida
-- [ ] commits em Conventional Commits
-- [ ] push da branch e PR para `develop` abertos
-- [ ] CI verde
-- [ ] review e squash merge por uma pessoa
-- [ ] branch local/remota removida
+- O **número da tarefa** (issue/card)
+- Uma **descrição curta e objetiva** do que será feito
 
-## Exceções
+**Formato padrão:**
 
-- **Hotfix urgente em produção:** criar `fix/<slug>` a partir de `main`, abrir PR para `main` e, após o merge, fazer back-merge de `main` em `develop`. Registrar a exceção no PR.
-- **Documentação apenas:** mesmas regras de branch, autorização e PR; os checks de código podem ser reduzidos, mas o build não deve ser quebrado.
+```
+feat/<numero-tarefa>-<descricao-da-tarefa>
+```
+
+**Exemplos:**
+
+- `feat/42-adiciona-filtro-de-rede-no-catalogo`
+- `feat/15-corrigi-quantidade-invalida-no-carrinho`
+- `feat/88-atualiza-tokens-de-tamanho-do-cartao`
+
+---
+
+## 4. Desenvolvimento
+
+Todo o trabalho da tarefa deve ser desenvolvido **dentro da própria branch criada**. Não altere código fora dela e não mescle trabalhos de outras tarefas na mesma branch.
+
+---
+
+## 5. Ao concluir o desenvolvimento
+
+Quando o desenvolvimento estiver terminado, antes de commitar e abrir o pull request, faça a seguinte pergunta:
+
+> **Pode ser criado um commit e aberto um pull request para a branch develop?**
+
+Somente após confirmação positiva, siga os passos:
+
+1. Crie o commit na sua branch.
+2. Abra um pull request com destino à branch `develop`.
+3. Descreva claramente o que foi feito e qual tarefa está sendo entregue.
+
+---
+
+## 6. Mensagens de commit
+
+As mensagens de commit devem seguir o padrão **Conventional Commits**:
+
+```
+<tipo>(<escopo opcional>): <descricao>
+```
+
+**Tipos válidos:**
+
+| Tipo     | Uso                                          |
+|----------|----------------------------------------------|
+| `feat`   | Nova funcionalidade                          |
+| `fix`    | Correção de bug                              |
+| `docs`   | Alterações apenas na documentação            |
+| `chore`  | Tarefas de manutenção, dependências, build   |
+| `refactor` | Refatoração de código sem mudar comportamento |
+| `test`   | Adição ou ajuste de testes                   |
+
+**Exemplos:**
+
+- `feat(catalogo): adiciona filtro de rede Ethereum/Polygon/Solana`
+- `fix(carrinho): corrige quantidade invalida ao editar item`
+- `docs(workflow): registra regras de branch e pull request`
+
+---
+
+## 7. Aprovação do pull request
+
+O pull request **só pode ser aprovado por um humano**. Não é permitido merge automático, nem aprovação por bots ou pipelines. Qualquer pessoa da equipe pode revisar e aprovar o PR.
+
+---
+
+## 8. Correções urgentes (hotfixes)
+
+Esta regra também se aplica a correções urgentes. Mesmo em hotfixes, crie uma branch a partir de `develop`, desenvolva nela, e submeta um pull request para revisão humana antes de mesclar.
+
+---
+
+## 9. Resumo do fluxo
+
+1. Atualize `develop` local (`git checkout develop` + `git pull`).
+2. Crie uma branch a partir de `develop` com nome `feat/<numero-tarefa>-<descricao>`.
+3. Desenvolva toda a tarefa dentro dessa branch.
+4. Ao terminar, confirme: pode criar commit e abrir PR para `develop`?
+5. Faça commit seguindo Conventional Commits.
+6. Abra pull request para `develop`, já pronto para revisão humana.
+7. Aguarde aprovação de um humano antes de mesclar.

@@ -22,12 +22,12 @@
 | Auth F3 | ✅ | `src/features/auth/**`, rotas login/signup, guards, `session-expiry-bridge.tsx` | OAuth social (fora do escopo) |
 | Catálogo F4 | ✅ | `src/routes/index.tsx`, `features/catalog/*`, `use-catalog.ts` | E2E histórico/out-of-order fica no PR10 |
 | Detalhe | ✅ | `src/routes/nfts/$nftId.tsx`, `features/nft-detail/*` | contrato sem reviews (não exposto) |
-| Carrinho | ❌ UI | `src/routes/cart.tsx` placeholder; API/mock prontos | UI + quote + persistência + realtime |
+| Carrinho | 🟡 | `src/routes/cart.tsx`, `src/features/cart/*`, `src/test/e2e/cart.spec.ts` | E2E cupom válido/refresh/merge e realtime (PR8) |
 | Checkout | ❌ UI | `src/routes/checkout.tsx` placeholder; orders/quote prontos | formulário/revalidação/idempotência/timeout |
 | Confirmação | ❌ UI | `src/routes/orders/$orderId.tsx` placeholder | estados/recibo/snapshot/recuperação |
-| Perfil/Carteiras | ❌ UI | rotas placeholder; API/mock prontos | forms/validação/persistência |
+| Perfil/Carteiras | ✅ | `src/features/account/*`, `src/features/profile/*`, `src/features/wallets/*`, rotas `/profile` e `/wallets`, E2E `account.spec.ts` | promoção/exclusão de carteira e fluxo completo de segurança ficam nos PRs seguintes |
 | Realtime app | 🟡 | `src/shared/realtime/*` + `realtime-lifecycle.tsx`; binding validado em E2E | handlers de negócio/reconnect/cleanup |
-| E2E/Lighthouse/Deploy | 🟡 | 6 specs / 63 testes verdes; `lighthouse/run.mjs` | 12 cenários, visuais, Lighthouse, Vercel |
+| E2E/Lighthouse/Deploy | 🟡 | 7 specs / 77 testes verdes + 1 skip mobile-only; `lighthouse/run.mjs` | 12 cenários, visuais, Lighthouse, Vercel |
 
 ## 3) Sequência de PRs (telas primeiro, depois E2E profundo/Lighthouse)
 
@@ -103,13 +103,15 @@
 - **Aceite parcial:** totais batem com API; fluxos principais no UI; cenários E2E completos ficam para PR10.
 
 ### PR5 — Perfil + Carteiras
-- [ ] Perfil: GET/PUT dados, avatar, validação, erros por campo.
-- [ ] Senha: alteração segura (sem expor senha), mensagens de erro.
-- [ ] Carteiras: listar/criar/editar, principal/secundária, rede/endereço validados.
-- [ ] Rotas protegidas + 401 handling.
-- [ ] Loading/empty/error/skeleton; persistência pós-refresh.
+- [x] Perfil: GET/PUT dados, avatar, validação, erros por campo.
+- [x] Senha: alteração segura (sem expor senha), mensagens de erro.
+- [x] Carteiras: listar/criar/editar, principal/secundária, rede/endereço validados.
+- [x] Rotas protegidas + 401 handling.
+- [x] Loading/empty/error/skeleton; persistência pós-refresh.
 - **Checks:** unit schemas + E2E perfil/carteiras/validação.
 - **Aceite:** alterações persistem; isolamento por usuário.
+- **Evidências:** `src/features/account/*` (sidebar/abas/layout), `src/features/profile/*` (form/senha/avatar), `src/features/wallets/*` (form principal/secundária), contratos `src/shared/contracts/profile.ts`/`wallets.ts`, mocks `src/mocks/services/profile.ts`/`wallets.ts` e seeds (`MOCK_SCHEMA_VERSION=5`). Testes: `src/test/unit/profile-schema.test.ts`, `src/test/unit/wallet-schema.test.ts`, `src/test/e2e/account.spec.ts` (6 cenários em desktop e mobile), `mock-network.spec.ts`/`login.spec.ts` ajustados. `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` (81) e `pnpm build` verdes; suíte E2E completa com 77 testes verdes + 1 skip mobile-only.
+- **Limites:** a UI não promove/exclui carteira nem lista múltiplas secundárias; o fluxo "Esqueceu a senha"/segurança avançada permanece fora desta PR. O design Pencil de carteiras foi seguido (form principal + secundária vazia), com o desvio registrado em `docs/architecture.md`.
 
 ### PR6 — Checkout
 - [ ] Form comprador (RHF+Zod) + validação.

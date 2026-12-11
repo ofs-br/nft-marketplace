@@ -116,6 +116,7 @@ Feature/domain-first layout:
 - **Realtime (pendente PR8):** não há subscription nova no carrinho; a UI depende de invalidação/refetch (`cart/quote`) já suportada pela infra.
 - **Testes:** unit `src/features/cart/lib/cart-lines.test.ts`; E2E smoke `src/test/e2e/cart.spec.ts` (add pelo detalhe, qty, cupom inválido, remover). Pendente E2E de cupom válido, persistência refresh e merge após login.
 
+
 ## Footer (implementado)
 
 - **Referência visual:** o footer Pencil fornecido (bloco de 3 serviços + newsletter, barra de contato, links/redes/carteiras e barra de copyright) foi recriado como componente separado em `src/components/shared/footer.tsx`.
@@ -126,6 +127,20 @@ Feature/domain-first layout:
 - **Redes sociais:** Facebook, Instagram, Twitter e YouTube (ícones `lucide-react`) abrem os sites oficiais em nova aba com `rel="noopener noreferrer"` e `aria-label`. A caixa "Carteiras compatíveis" mostra `METAMASK • WALLETCONNECT • COINBASE` estático.
 - **Correção global de bordas:** a regra `* { border-color: var(--color-border) }` estava fora de `@layer` e, por isso, anulava todas as utilities `border-*` do app (inclusive o sublinhado ativo do header, que saía na cor padrão em vez de `--primary`). Ela foi movida para `@layer base`, restaurando a precedência esperada do Tailwind v4: elementos sem utility de cor continuam usando `--border`, e utilities como `border-primary`, `border-footer-divider` e `border-outline-variant` passam a valer.
 - **Verificação:** `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` (61 testes), `pnpm build`; checagem manual em 1440 (footer visível, larguras 74/312/30px, divisores e ícones com as cores corretas, sem overflow horizontal) e 390 (footer `display:none`, sem overflow). Links de categoria confirmados abrindo o catálogo filtrado (4 resultados para Fotografia).
+
+## PR5 perfil + carteiras (implementado)
+
+- **Referência visual:** `docs/design-system/colecionador.html`, `docs/design-system/carteira.html` e o export Pencil (`docs/design-system/ntfs-export.html`, seções de perfil/carteira) guiaram o shell de conta, os formulários e o bloco de carteira secundária. O layout mantém a sidebar "Meu perfil" (token `--spacing-account-sidebar`, 310px) e o conteúdo à direita; abaixo do breakpoint `lg` a sidebar empilha acima do conteúdo. As abas Perfil/Carteiras/Segurança foram mantidas além da sidebar (decisão do usuário); "Segurança" é uma âncora para `/profile#seguranca`, onde ficam os campos de senha.
+- **Rotas/proteção:** `/profile` e `/wallets` usam `beforeLoad` + `requireAuth` e preservam retorno interno via `getSafeInternalRedirect`. `__root.tsx` marca "Perfil" como ativo também em `/wallets`.
+- **Perfil:** `useProfile` (`GET /profile`) alimenta `ProfileForm` (RHF + Zod) com nome de exibição, usuário, e-mail, telefone, ENS (sufixo `.eth` visual) e apelido da carteira. `useUpdateProfile` (`PUT /profile`) atualiza o cache do perfil e sincroniza nome/e-mail/avatar na sessão (`queryKeys.auth.session()`), evitando header desatualizado após salvar.
+- **Avatar (desvio):** o Pencil mostra uma lista fixa; a implementação oferece os presets locais `avatar-ava.svg`/`avatar-leo.svg` e uma URL externa, com preview e ações Alterar/Remover. O desvio foi aceito para permitir edição real sem upload.
+- **Senha:** os campos "Senha atual", "Nova senha" e "Confirmar nova senha" usam o toggle de visibilidade compartilhado. O schema só valida senha quando algum campo é preenchido; `useChangePassword` chama o endpoint dedicado, limpa os campos em caso de sucesso e mantém a sessão. Erros `VALIDATION_ERROR`/`INVALID_PASSWORD` voltam para `currentPassword`.
+- **Carteiras:** `useWallets` lista as carteiras do usuário; `PrimaryWalletForm` cria (quando não existe) ou atualiza a principal (`PUT /wallets/:id`) preservando `isPrimary`. A seção "Carteira secundária" segue o Pencil: texto vazio, radio "Igual à carteira principal" e link "Adicionar". O radio abre o formulário espelhando os dados da principal (campos desabilitados); sem o radio, o formulário permite cadastrar outra carteira. Cancelar limpa o modo espelhado. Não há lista de múltiplas secundárias, promoção nem exclusão nesta PR (fora do escopo).
+- **Validação de rede/endereço:** os contratos fecham `network` em Ethereum/Polygon/Solana e `walletType` em autocustódia/custodial/hardware. Endereços EVM exigem `^0x[a-fA-F0-9]{40}$`; Solana exige base58 `^[1-9A-HJ-NP-Za-km-z]{32,44}$`. A validação existe no Zod do cliente, no contrato compartilhado e no serviço MSW, com mensagens por rede. O endereço secundário opcional também é validado quando parece um endereço (`0x...`).
+- **Mocks/fixtures:** `MOCK_SCHEMA_VERSION` foi elevado para 5 e os seeds foram ajustados para o fluxo visual: Ava tem apenas a carteira principal (secundária vazia) e Leo tem principal + secundária, mantendo o isolamento por usuário. O serviço garante ao menos uma principal por usuário e desmarca as demais ao promover/criar uma principal.
+- **Estados:** skeleton específico sem CLS, erro com retry, formulários desabilitados durante mutations e toasts de sucesso/erro. A persistência pós-refresh vem do mock DB em `localStorage` + invalidação/refetch.
+- **Testes:** unitários `src/test/unit/profile-schema.test.ts` e `src/test/unit/wallet-schema.test.ts`; E2E `src/test/e2e/account.spec.ts` cobre edição de perfil + reload, validação inline, troca de senha sem perder sessão, salvamento da principal, endereço inválido e criação da secundária espelhada. `mock-network.spec.ts` passou a esperar 1 carteira para Ava e 2 para Leo; `login.spec.ts` espera o heading "Perfil do colecionador".
+
 
 ## Section 2 baseline (routing/state/layers/contracts)
 
@@ -232,7 +247,7 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 
 ## Limitations / deviations
 
-- F1 and F2 network infrastructure are implemented. The login and signup modal, direct `/login` and `/signup` pages, session hydration and minimal logout are implemented; social OAuth, full product flows, complete E2E coverage, Lighthouse evidence and deploy remain pending in later phases.
+- F1 and F2 network infrastructure are implemented. The login and signup modal, direct `/login` and `/signup` pages, session hydration, logout, profile/password editing and wallet management (primary + mirrored secondary) are implemented; checkout, order confirmation, social OAuth, remaining realtime business handlers, complete E2E coverage, Lighthouse evidence and deploy remain pending in later phases.
 - Socket.IO mock limitation: only WebSocket transport is supported by the binding path; rooms/namespaces are not modeled. This is sufficient for the current two event types, with user scoping performed in the mock registry.
 - Fonts/assets from Figma must be added locally when implementing UI; any substitution will be recorded here.
 - PR1 nav deviation: the Pencil header labels `Criadores`/`Aprenda` point at anchors that do not exist in the app, so the shell ships real destinations instead (details in "PR1 shell + design system"). NFT artwork already comes from `src/assets/ntfs/`; the files in `docs/design-system/ntfs-assets/` remain reference-only for now.

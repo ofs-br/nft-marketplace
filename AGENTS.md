@@ -3,7 +3,7 @@
 ## Read first
 - Challenge spec: `docs/challenge.md`. Solution README: `README.md`.
 - Architecture, structure, contracts, decisions and limitations: [docs/architecture.md](./docs/architecture.md).
-- Development workflow (branch, plan updates, commit authorization, PR): [docs/workflow.md](./docs/workflow.md).
+- Workflow de desenvolvimento (branches, commits e pull requests): [docs/workflow.md](./docs/workflow.md).
 
 ## Commands (pnpm, Node >=22)
 - Install: `pnpm install && cp .env.example .env && pnpm exec msw init public --save`

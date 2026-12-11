@@ -52,7 +52,7 @@ function RootLayout() {
       ? "home"
       : pathname === "/cart"
         ? "cart"
-        : pathname === "/profile"
+        : pathname === "/profile" || pathname === "/wallets"
           ? "profile"
           : undefined;
   const homeRoute = pathname === "/";
