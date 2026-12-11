@@ -23,7 +23,7 @@
 | Catálogo F4 | ✅ | `src/routes/index.tsx`, `features/catalog/*`, `use-catalog.ts` | E2E histórico/out-of-order fica no PR10 |
 | Detalhe | ✅ | `src/routes/nfts/$nftId.tsx`, `features/nft-detail/*` | contrato sem reviews (não exposto) |
 | Carrinho | 🟡 | `src/routes/cart.tsx`, `src/features/cart/*`, `src/test/e2e/cart.spec.ts` | E2E cupom válido/refresh/merge e realtime (PR8) |
-| Checkout | ❌ UI | `src/routes/checkout.tsx` placeholder; orders/quote prontos | formulário/revalidação/idempotência/timeout |
+| Checkout | ✅ UI | `src/routes/checkout.tsx` implementado (branch feat/checkout) | estados pendente/confirmado/recusado e recibo ficam para PR7 |
 | Confirmação | ❌ UI | `src/routes/orders/$orderId.tsx` placeholder | estados/recibo/snapshot/recuperação |
 | Perfil/Carteiras | ✅ | `src/features/account/*`, `src/features/profile/*`, `src/features/wallets/*`, rotas `/profile` e `/wallets`, E2E `account.spec.ts` | promoção/exclusão de carteira e fluxo completo de segurança ficam nos PRs seguintes |
 | Realtime app | 🟡 | `src/shared/realtime/*` + `realtime-lifecycle.tsx`; binding validado em E2E | handlers de negócio/reconnect/cleanup |
@@ -114,15 +114,16 @@
 - **Limites:** a UI não promove/exclui carteira nem lista múltiplas secundárias; o fluxo "Esqueceu a senha"/segurança avançada permanece fora desta PR. O design Pencil de carteiras foi seguido (form principal + secundária vazia), com o desvio registrado em `docs/architecture.md`.
 
 ### PR6 — Checkout
-- [ ] Form comprador (RHF+Zod) + validação.
-- [ ] Selecionar carteira cadastrada/rede; simular conectar/recusar/desconectar.
-- [ ] Revisão antes do envio.
-- [ ] Obter/revalidar quote antes de confirmar (versão/expiração/fingerprint).
-- [ ] Mudança de preço/disponibilidade/cupom/taxa/total => bloquear e exigir nova confirmação.
-- [ ] Submit idempotente (`Idempotency-Key`); desabilitar durante envio; tratar clique repetido.
-- [ ] Tratar timeout: recuperar mesmo pedido pela mesma tentativa/chave.
-- **Checks:** unit idempotency/quote stale + E2E compra/falha/duplicado/timeout.
-- **Aceite:** nenhum pedido duplicado; quote stale não confirma.
+- [x] Form comprador (RHF+Zod) + validação. — `src/routes/checkout.tsx`: campos buyerName, buyerEmail, walletId com zodResolver; validação inline via FormMessage.
+- [~] Selecionar carteira cadastrada/rede; simular conectar/recusar/desconectar. — carteira selecionada via dropdown de carteiras cadastradas (`useWallets`); simulação de conectar/recusar/desconectar fica para PR7.
+- [x] Revisão antes do envio. — resumo do pedido (itens, subtotal, desconto, taxa de rede, total) a partir do quote da API.
+- [x] Obter/revalidar quote antes de confirmar (versão/expiração/fingerprint). — `useCartQuote` obtém quote; `createOrder` envia `quoteVersion`; mock rejeita quote desatualizado/expirado (QUOTE_STALE / QUOTE_EXPIRED).
+- [~] Mudança de preço/disponibilidade/cupom/taxa/total => bloquear e exigir nova confirmação. — fora do escopo PR6 (checkout restrito a form + submit + redirect); fica para PR7/PR8.
+- [x] Submit idempotente (`Idempotency-Key`); desabilitar durante envio; tratar clique repetido. — `Idempotency-Key` automático via `orders-client` + `idempotency.ts`; botão desabilitado durante `isPending`; mutation com `retry: 0`.
+- [~] Tratar timeout: recuperar mesmo pedido pela mesma tentativa/chave. — fora do escopo PR6 (recibo/estados ficam para PR7); idempotency key persiste em sessionStorage para recuperação.
+- **Checks:** `pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build` verdes; E2E de compra fica para PR10.
+- **Aceite:** nenhum pedido duplicado; quote stale não confirma (mock).
+- **Branch:** `feat/checkout` — `src/routes/checkout.tsx` implementado com layout fiel a `docs/design-system/checkout.html` (duas colunas, Roboto Mono, cores Kurio, botão laranja `#d28a4c`, inputs `h-[40px]`/`rounded-[3px]`, seletor de carteira, resumo financeiro); tokens adicionados em `src/app/globals.css` (`--radius-input`, `--radius-checkout-button`, `--container-checkout`, `--spacing-checkout-*`); footer integrado via `__root.tsx` (já existente, aparece em `/checkout` desktop).
 
 ### PR7 — Confirmação/Recibo
 - [ ] Rota `/orders/$orderId` com fetch por id.
