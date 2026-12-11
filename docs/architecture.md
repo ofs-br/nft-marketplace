@@ -116,6 +116,18 @@ Feature/domain-first layout:
 - **Realtime (pendente PR8):** não há subscription nova no carrinho; a UI depende de invalidação/refetch (`cart/quote`) já suportada pela infra.
 - **Testes:** unit `src/features/cart/lib/cart-lines.test.ts`; E2E smoke `src/test/e2e/cart.spec.ts` (add pelo detalhe, qty, cupom inválido, remover). Pendente E2E de cupom válido, persistência refresh e merge após login.
 
+
+## Footer (implementado)
+
+- **Referência visual:** o footer Pencil fornecido (bloco de 3 serviços + newsletter, barra de contato, links/redes/carteiras e barra de copyright) foi recriado como componente separado em `src/components/shared/footer.tsx`.
+- **Renderização:** o componente é montado uma única vez em `src/routes/__root.tsx`, depois do `<main>`, e usa `hidden lg:block` — aparece em **todas as páginas Desktop** (home, detalhe, carrinho, checkout, perfil, carteiras, pedido, 404/erro) e fica oculto abaixo do breakpoint `lg`. O conteúdo interno é alinhado em `max-w-kurio`.
+- **Tokens novos em `globals.css`:** cores `--footer-divider: #6e4424` e `--footer-bg-deep: #180e0b`; sombra `--shadow-footer-input`; espaçamentos `--spacing-footer-icon/newsletter/button/social/link-gap/deep/block-gap/section-bottom/side-column/copyright`; raio `--radius-footer-icon: 37px`; tipografia `--text-footer-mark/title/link/meta/input`; tracking `--tracking-footer-wallet`. Nenhum valor arbitrário de altura/largura/raio/texto foi usado; o arredondamento assimétrico do botão "Enviar" (0 6 6 0) é obtido com `overflow-hidden` no container `rounded-cta`.
+- **Links (desvio documentado):** apenas destinos reais viram links — `Meu perfil` → `/profile`, `Carteira e segurança` → `/wallets` e as `Coleções` (Arte digital, Fotografia, Música, Arte 3D, Utilidade) → catálogo filtrado por categoria (`/?categories=[...]&page=1`). As entradas editoriais/auxiliares sem rota na entrega (Minha coleção, Atividade, Estúdio do criador, Lista de interesse, Central de ajuda, Como comprar NFTs, Política do mercado, Denunciar item) renderizam como texto estático, sem `href`, para não criar links quebrados nem aparentar sucesso funcional.
+- **Newsletter:** campo de e-mail + botão "Enviar" são visuais. O submit dispara apenas um `notify.info("Newsletter em breve")`; não há cadastro real nem sucesso falso, alinhado à regra do desafio para ações fora do escopo.
+- **Redes sociais:** Facebook, Instagram, Twitter e YouTube (ícones `lucide-react`) abrem os sites oficiais em nova aba com `rel="noopener noreferrer"` e `aria-label`. A caixa "Carteiras compatíveis" mostra `METAMASK • WALLETCONNECT • COINBASE` estático.
+- **Correção global de bordas:** a regra `* { border-color: var(--color-border) }` estava fora de `@layer` e, por isso, anulava todas as utilities `border-*` do app (inclusive o sublinhado ativo do header, que saía na cor padrão em vez de `--primary`). Ela foi movida para `@layer base`, restaurando a precedência esperada do Tailwind v4: elementos sem utility de cor continuam usando `--border`, e utilities como `border-primary`, `border-footer-divider` e `border-outline-variant` passam a valer.
+- **Verificação:** `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` (61 testes), `pnpm build`; checagem manual em 1440 (footer visível, larguras 74/312/30px, divisores e ícones com as cores corretas, sem overflow horizontal) e 390 (footer `display:none`, sem overflow). Links de categoria confirmados abrindo o catálogo filtrado (4 resultados para Fotografia).
+
 ## PR5 perfil + carteiras (implementado)
 
 - **Referência visual:** `docs/design-system/colecionador.html`, `docs/design-system/carteira.html` e o export Pencil (`docs/design-system/ntfs-export.html`, seções de perfil/carteira) guiaram o shell de conta, os formulários e o bloco de carteira secundária. O layout mantém a sidebar "Meu perfil" (token `--spacing-account-sidebar`, 310px) e o conteúdo à direita; abaixo do breakpoint `lg` a sidebar empilha acima do conteúdo. As abas Perfil/Carteiras/Segurança foram mantidas além da sidebar (decisão do usuário); "Segurança" é uma âncora para `/profile#seguranca`, onde ficam os campos de senha.
@@ -128,6 +140,7 @@ Feature/domain-first layout:
 - **Mocks/fixtures:** `MOCK_SCHEMA_VERSION` foi elevado para 5 e os seeds foram ajustados para o fluxo visual: Ava tem apenas a carteira principal (secundária vazia) e Leo tem principal + secundária, mantendo o isolamento por usuário. O serviço garante ao menos uma principal por usuário e desmarca as demais ao promover/criar uma principal.
 - **Estados:** skeleton específico sem CLS, erro com retry, formulários desabilitados durante mutations e toasts de sucesso/erro. A persistência pós-refresh vem do mock DB em `localStorage` + invalidação/refetch.
 - **Testes:** unitários `src/test/unit/profile-schema.test.ts` e `src/test/unit/wallet-schema.test.ts`; E2E `src/test/e2e/account.spec.ts` cobre edição de perfil + reload, validação inline, troca de senha sem perder sessão, salvamento da principal, endereço inválido e criação da secundária espelhada. `mock-network.spec.ts` passou a esperar 1 carteira para Ava e 2 para Leo; `login.spec.ts` espera o heading "Perfil do colecionador".
+
 
 ## Section 2 baseline (routing/state/layers/contracts)
 
@@ -238,3 +251,4 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 - Socket.IO mock limitation: only WebSocket transport is supported by the binding path; rooms/namespaces are not modeled. This is sufficient for the current two event types, with user scoping performed in the mock registry.
 - Fonts/assets from Figma must be added locally when implementing UI; any substitution will be recorded here.
 - PR1 nav deviation: the Pencil header labels `Criadores`/`Aprenda` point at anchors that do not exist in the app, so the shell ships real destinations instead (details in "PR1 shell + design system"). NFT artwork already comes from `src/assets/ntfs/`; the files in `docs/design-system/ntfs-assets/` remain reference-only for now.
+- Footer deviation: editorial/support entries from the Pencil footer without a delivered route render as static text (no `href`), and the newsletter form is visual-only with an "em breve" notice. Real destinations used by the footer are `/profile`, `/wallets` and category-filtered catalog links (details in "Footer (implementado)").

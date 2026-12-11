@@ -45,6 +45,9 @@
   --gradient-buy: linear-gradient(176.79deg, #d28a4c 0%, rgba(210, 138, 76, 0.8) 100%);
   --shadow-inset-border: inset 0 0 0 1px #3f2319;
   --shadow-slider-ring: 0 0 0 6px transparent;
+  --shadow-footer-input: 0 0 8.75px #0a060473;
+  --footer-divider: #6e4424;
+  --footer-bg-deep: #180e0b;
 }
 
 @theme inline {
@@ -81,6 +84,8 @@
   --color-success-foreground: var(--success-foreground);
   --color-error: var(--error);
   --color-error-foreground: var(--error-foreground);
+  --color-footer-divider: var(--footer-divider);
+  --color-footer-bg-deep: var(--footer-bg-deep);
   --color-coral: var(--coral);
   --font-mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -147,6 +152,16 @@
   --spacing-cart-col-qty: 120px;
   --spacing-cart-col-total: 110px;
   --spacing-cart-col-remove: 40px;
+  --spacing-footer-icon: 74px;
+  --spacing-footer-newsletter: 312px;
+  --spacing-footer-button: 96px;
+  --spacing-footer-social: 30px;
+  --spacing-footer-link-gap: 124px;
+  --spacing-footer-deep: 236px;
+  --spacing-footer-block-gap: 10px;
+  --spacing-footer-section-bottom: 36px;
+  --spacing-footer-side-column: 228px;
+  --spacing-footer-copyright: 10px;
   --spacing-account-sidebar: 310px;
   --spacing-avatar: 50px;
   --spacing-avatar-preset: 36px;
@@ -214,10 +229,21 @@
   --text-detail-price--line-height: 28px;
   --text-detail-tab: 17px;
   --text-detail-tab--line-height: 16px;
+  --text-footer-mark: 24px;
+  --text-footer-mark--line-height: 1;
+  --text-footer-title: 18px;
+  --text-footer-title--line-height: 16px;
+  --text-footer-link: 14px;
+  --text-footer-link--line-height: 30px;
+  --text-footer-meta: 13px;
+  --text-footer-meta--line-height: 22px;
+  --text-footer-input: 14px;
+  --text-footer-input--line-height: 16px;
   --leading-hero-title: 1.628;
   --leading-hero-body: 1.714;
   --leading-hero-label: 1.43;
   --tracking-hero-label: 1.4px;
+  --tracking-footer-wallet: 0.1px;
   --transition-duration-state-change: 120ms;
   --ease-state-change: ease-out;
   --radius-sm: 4px;
@@ -233,11 +259,14 @@
   --radius-search-button: 14px;
   --radius-sheet: 31px;
   --radius-buybar: 40px;
+  --radius-footer-icon: 37px;
   --radius-full: 9999px;
 }
 
-* {
-  border-color: var(--color-border);
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 body {
