@@ -288,6 +288,7 @@
 - Ao implementar, consultar skills conforme tarefa: `frontend-design`/`front-end-developer`, `accessibility`, `test-driven-development`/`verification-before-completion`, `systematic-debugging`.
 - Não usar valores Tailwind hardcoded para height/width/radius/text; usar tokens de `globals.css`.
 - Não adicionar `setTimeout` como sincronização em E2E; usar waits de UI/rede/evento.
+- Seguir o workflow de desenvolvimento em [docs/workflow.md](./workflow.md): branch a partir de `develop`, atualização deste plano com evidência, autorização antes do commit e PR para `develop` com squash merge humano.
 
 ## 9) Checklist final de entrega
 
