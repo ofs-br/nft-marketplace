@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/shared/skeleton'
 import { EmptyState } from '@/components/shared/empty-state'
 import {
+  Form,
   FormControl,
   FormDescription,
   FormField,
@@ -162,7 +163,8 @@ function CheckoutPage() {
   return (
     <main className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
       <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-page-gap)]">
-        {/* Header Row */}
+        <Form {...form}>
+          {/* Header Row */}
         <div className="w-full h-fit shrink-0 flex flex-row gap-[var(--spacing-checkout-header-gap)] justify-between items-start">
           <Link to="/" search={{ page: 1 }} className="text-[14px]/[normal] font-mono font-bold tracking-[1.4px] text-foreground">
             KURIO
@@ -569,6 +571,7 @@ function CheckoutPage() {
             </div>
           </div>
         </div>
+        </Form>
       </div>
 
       {createOrderMutation.isError && (
