@@ -14,7 +14,6 @@ import { useWallets } from '@/features/wallets/hooks/use-wallets'
 import { createOrder } from '@/shared/api/orders-client'
 import type { CreateOrderRequest } from '@/shared/contracts/orders'
 import { notify } from '@/shared/lib/notify'
-import { Button } from '@/components/ui/button'
 import { Text } from '@/components/ui/text'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/shared/skeleton'
@@ -105,16 +104,14 @@ function CheckoutPage() {
     await createOrderMutation.mutateAsync(input)
   }
 
-  // Estado de carregamento: esqueleto estável sem CLS
+  // Estado de carregamento
   if (isCartLoading || isQuoteLoading || isWalletsLoading) {
     return (
-      <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-page-gap)]">
-          <div>
-            <Text variant="headline-lg" className="font-bold text-foreground">
-              Finalizar compra
-            </Text>
-          </div>
+      <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background min-h-screen">
+        <div className="flex flex-col gap-[var(--spacing-checkout-main-gap)]">
+          <Text variant="headline-lg" className="font-bold text-foreground">
+            Finalizar compra
+          </Text>
           <div className="grid gap-gutter-lg">
             <div className="bg-card border border-input rounded-control p-gutter-lg space-y-gutter-sm">
               <Skeleton className="h-6 w-48 rounded-control" />
@@ -137,16 +134,14 @@ function CheckoutPage() {
     )
   }
 
-  // Carrinho vazio: não há o que finalizar
+  // Carrinho vazio
   if (!cart || cart.items.length === 0) {
     return (
-      <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
-        <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-page-gap)]">
-          <div>
-            <Text variant="headline-lg" className="font-bold text-foreground">
-              Finalizar compra
-            </Text>
-          </div>
+      <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background min-h-screen">
+        <div className="flex flex-col gap-[var(--spacing-checkout-main-gap)]">
+          <Text variant="headline-lg" className="font-bold text-foreground">
+            Finalizar compra
+          </Text>
           <EmptyState
             title="Seu carrinho está vazio"
             description="Adicione itens ao carrinho antes de finalizar a compra."
@@ -161,21 +156,16 @@ function CheckoutPage() {
   }
 
   return (
-    <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background flex flex-col gap-[var(--spacing-checkout-main-gap)] min-h-screen">
-      <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-page-gap)]">
-        <Form {...form}>
-          {/* Header Row */}
+    <>
+      <div className="max-w-[var(--container-checkout)] p-[var(--spacing-checkout-page-padding)] bg-background min-h-screen">
+      <div className="flex flex-col gap-[var(--spacing-checkout-main-gap)]">
+        {/* Header Row */}
         <div className="w-full h-fit shrink-0 flex flex-row gap-[var(--spacing-checkout-header-gap)] justify-between items-start">
           <Link to="/" search={{ page: 1 }} className="text-[14px]/[normal] font-mono font-bold tracking-[1.4px] text-foreground">
             KURIO
           </Link>
           <nav className="w-fit shrink-0 h-fit flex flex-row gap-[var(--spacing-checkout-nav-gap)] justify-start items-start">
-            <Link
-              to="/" search={{ page: 1 }}
-              className="text-[16px]/[normal] font-mono font-normal text-foreground"
-            >
-              Início
-            </Link>
+            <Link to="/" search={{ page: 1 }} className="text-[16px]/[normal] font-mono font-normal text-foreground">Início</Link>
             <a
               href="/?page=1#catalogo"
               className="text-[16px]/[normal] font-mono font-bold text-accent border-b-2 border-primary pb-1"
@@ -188,21 +178,9 @@ function CheckoutPage() {
                   });
                 });
               }}
-            >
-              Mercado
-            </a>
-            <Link
-              to="/profile"
-              className="text-[16px]/[normal] font-mono font-normal text-foreground"
-            >
-              Criadores
-            </Link>
-            <Link
-              to="/wallets"
-              className="text-[16px]/[normal] font-mono font-normal text-foreground"
-            >
-              Aprenda
-            </Link>
+            >Mercado</a>
+            <Link to="/profile" className="text-[16px]/[normal] font-mono font-normal text-foreground">Criadores</Link>
+            <Link to="/wallets" className="text-[16px]/[normal] font-mono font-normal text-foreground">Aprenda</Link>
           </nav>
           <div className="w-fit shrink-0 h-fit flex flex-row gap-[var(--spacing-checkout-actions-gap)] justify-start items-center">
             <button className="w-[20px] h-[20px] shrink-0" aria-label="Buscar" />
@@ -211,375 +189,273 @@ function CheckoutPage() {
               <div className="w-[16px] h-[16px] absolute left-[15px] top-0 bg-primary outline-2 outline-background rounded-full" />
               <div className="absolute left-[20px] top-[1.5px] text-[10px]/[normal] font-mono font-medium text-primary-foreground">6</div>
             </div>
-            <Button variant="primary" size="sm" className="w-[100px] h-[35px] flex flex-col gap-[10px] justify-center items-center">
-              Entrar
-            </Button>
+            <button className="w-[100px] h-[35px] shrink-0 flex flex-col gap-[10px] justify-center items-center bg-primary rounded-[6px]" aria-label="Entrar">
+              <span className="text-[16px]/[normal] font-mono font-medium text-primary-foreground">Entrar</span>
+            </button>
           </div>
         </div>
 
         {/* Breadcrumb */}
-        <Text variant="label-lg" className="font-bold">
-          Início / Mercado / Pagamento
-        </Text>
+        <Text variant="label-lg" className="font-bold">Início / Mercado / Pagamento</Text>
 
         {/* Frame 327 - Two columns */}
-        <div className="w-full h-fit shrink-0 flex flex-row gap-[var(--spacing-checkout-columns-gap)]">
-          {/* Left column - flex:1: Perfil do colecionador */}
-          <div className="flex-1 h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
-            <Text variant="title-md" className="font-bold">
-              Perfil do colecionador
-            </Text>
+        <Form {...form}>
+          <div className="w-full h-fit shrink-0 flex flex-row gap-[var(--spacing-checkout-columns-gap)]">
+            {/* Left column */}
+            <div className="flex-1 h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
+              <Text variant="title-md" className="font-bold">Perfil do colecionador</Text>
 
-            <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-field-inner-gap)]">
-              <div className="flex-1 h-fit flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
-                {/* Nome de exibição (buyerName) */}
-                <FormField
-                  name="buyerName"
-                  render={({ field }) => (
+              <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-field-inner-gap)]">
+                <div className="flex-1 h-fit flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
+                  <FormField name="buyerName" render={({ field }) => (
                     <FormItem className="space-y-gutter-xs">
                       <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
                         <FormLabel className="font-normal">Nome de exibição</FormLabel>
                         <span className="text-[22px]/[29px] font-mono text-coral">*</span>
                       </div>
                       <FormControl>
-                        <Input
-                          {...field}
-                          placeholder=""
-                          autoComplete="name"
-                          className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary"
-                        />
+                        <Input {...field} placeholder="" autoComplete="name" className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
-                  )}
-                />
+                  )} />
 
-                {/* Rede */}
-                <FormItem className="space-y-gutter-xs">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-[4px] items-center">
-                    <FormLabel className="font-normal">Rede</FormLabel>
-                    <span className="text-[22px]/[29px] font-mono text-coral">*</span>
-                  </div>
-                  <div className="w-full h-[var(--spacing-checkout-control-height)] flex flex-col gap-[10px] p-[12px_8px_12px_12px] justify-start items-start border border-input rounded-input">
-                    <div className="w-fit h-fit shrink-0 flex flex-row gap-[159px] justify-between items-center">
-                      <Text variant="body-md" tone="muted">Selecione uma rede</Text>
-                      <ArrowDown className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
+                  <FormItem className="space-y-gutter-xs">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-[4px] items-center">
+                      <FormLabel className="font-normal">Rede</FormLabel>
+                      <span className="text-[22px]/[29px] font-mono text-coral">*</span>
                     </div>
-                  </div>
-                </FormItem>
-
-                {/* Endereço da carteira */}
-                <FormItem className="space-y-gutter-xs">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
-                    <FormLabel className="font-normal">Endereço da carteira</FormLabel>
-                    <span className="text-[22px]/[29px] font-mono text-coral">*</span>
-                  </div>
-                  <div className="w-full h-[var(--spacing-checkout-control-height)] shrink-0 flex flex-row gap-[10px] p-[12px_143px_12px_12px] justify-center items-center border border-input rounded-input">
-                    <Text variant="body-md" tone="muted">Endereço 0x da carteira</Text>
-                  </div>
-                </FormItem>
-
-                {/* Tipo de carteira */}
-                <FormItem className="space-y-gutter-xs">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
-                    <FormLabel className="font-normal">Tipo de carteira</FormLabel>
-                    <span className="text-[22px]/[29px] font-mono text-coral">*</span>
-                  </div>
-                  <div className="w-full h-[var(--spacing-checkout-control-height)] flex flex-col gap-[10px] p-[12px_8px_12px_12px] justify-start items-start border border-input rounded-input">
-                    <div className="w-fit h-fit shrink-0 flex flex-row gap-[126px] justify-between items-center">
-                      <Text variant="body-md" tone="muted">Selecione uma carteira</Text>
-                      <ArrowDown className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
+                    <div className="w-full h-[var(--spacing-checkout-control-height)] flex flex-col gap-[10px] p-[12px_8px_12px_12px] justify-start items-start border border-input rounded-input">
+                      <div className="w-fit h-fit shrink-0 flex flex-row gap-[159px] justify-between items-center">
+                        <Text variant="body-md" tone="muted">Selecione uma rede</Text>
+                        <ArrowDown className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
+                      </div>
                     </div>
-                  </div>
-                </FormItem>
+                  </FormItem>
 
-                {/* E-mail (buyerEmail) */}
-                <FormField
-                  name="buyerEmail"
-                  render={({ field }) => (
+                  <FormItem className="space-y-gutter-xs">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
+                      <FormLabel className="font-normal">Endereço da carteira</FormLabel>
+                      <span className="text-[22px]/[29px] font-mono text-coral">*</span>
+                    </div>
+                    <div className="w-full h-[var(--spacing-checkout-control-height)] shrink-0 flex flex-row gap-[10px] p-[12px_143px_12px_12px] justify-center items-center border border-input rounded-input">
+                      <Text variant="body-md" tone="muted">Endereço 0x da carteira</Text>
+                    </div>
+                  </FormItem>
+
+                  <FormItem className="space-y-gutter-xs">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
+                      <FormLabel className="font-normal">Tipo de carteira</FormLabel>
+                      <span className="text-[22px]/[29px] font-mono text-coral">*</span>
+                    </div>
+                    <div className="w-full h-[var(--spacing-checkout-control-height)] flex flex-col gap-[10px] p-[12px_8px_12px_12px] justify-start items-start border border-input rounded-input">
+                      <div className="w-fit h-fit shrink-0 flex flex-row gap-[126px] justify-between items-center">
+                        <Text variant="body-md" tone="muted">Selecione uma carteira</Text>
+                        <ArrowDown className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
+                      </div>
+                    </div>
+                  </FormItem>
+
+                  <FormField name="buyerEmail" render={({ field }) => (
                     <FormItem className="space-y-gutter-xs">
                       <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
                         <FormLabel className="font-normal">E-mail</FormLabel>
                         <span className="text-[22px]/[29px] font-mono text-coral">*</span>
                       </div>
                       <FormControl>
-                        <Input
-                          {...field}
-                          type="email"
-                          placeholder=""
-                          autoComplete="email"
-                          className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary"
-                        />
+                        <Input {...field} type="email" placeholder="" autoComplete="email" className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
-                  )}
-                />
-              </div>
+                  )} />
+                </div>
 
-              <div className="flex-1 h-fit flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
-                {/* Nome de usuário */}
-                <FormItem className="space-y-gutter-xs">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
-                    <FormLabel className="font-normal">Nome de usuário</FormLabel>
-                    <span className="text-[22px]/[29px] font-mono text-coral">*</span>
-                  </div>
-                  <input className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" />
-                </FormItem>
-
-                {/* Nome do perfil */}
-                <FormItem className="space-y-gutter-xs">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
-                    <FormLabel className="font-normal">Nome do perfil</FormLabel>
-                    <span className="text-[22px]/[29px] font-mono text-coral">*</span>
-                  </div>
-                  <input className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" />
-                </FormItem>
-
-                {/* ENS ou carteira secundária (opcional) */}
-                <FormItem className="space-y-gutter-xs">
-                  <div className="w-full h-[var(--spacing-checkout-control-height)] flex flex-row gap-[10px] p-[12px_24px_12px_12px] justify-center items-center border border-input rounded-input">
-                    <Text variant="body-md" tone="muted">ENS ou carteira secundária (opcional)</Text>
-                  </div>
-                </FormItem>
-
-                {/* Código de indicação */}
-                <FormItem className="space-y-gutter-xs">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
-                    <FormLabel className="font-normal">Código de indicação</FormLabel>
-                    <span className="text-[22px]/[29px] font-mono text-coral">*</span>
-                  </div>
-                  <input className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" />
-                </FormItem>
-
-                {/* Nome ENS */}
-                <FormItem className="w-[var(--spacing-checkout-ens-select-width)] h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
-                    <FormLabel className="font-normal">Nome ENS</FormLabel>
-                    <span className="text-[22px]/[29px] font-mono text-coral">*</span>
-                  </div>
-                  <div className="w-[var(--spacing-checkout-ens-select-width)] h-[var(--spacing-checkout-ens-select-height)] shrink-0 flex flex-col gap-[10px] p-[10px_8px_12px_10px] justify-start items-start border border-input rounded-input">
-                    <div className="w-fit h-fit shrink-0 flex flex-row gap-[6px] justify-start items-end">
-                      <Text variant="label-md">.eth</Text>
-                      <ArrowDown className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
+                <div className="flex-1 h-fit flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
+                  <FormItem className="space-y-gutter-xs">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
+                      <FormLabel className="font-normal">Nome de usuário</FormLabel>
+                      <span className="text-[22px]/[29px] font-mono text-coral">*</span>
                     </div>
-                  </div>
-                </FormItem>
+                    <input className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" />
+                  </FormItem>
+
+                  <FormItem className="space-y-gutter-xs">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
+                      <FormLabel className="font-normal">Nome do perfil</FormLabel>
+                      <span className="text-[22px]/[29px] font-mono text-coral">*</span>
+                    </div>
+                    <input className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" />
+                  </FormItem>
+
+                  <FormItem className="space-y-gutter-xs">
+                    <div className="w-full h-[var(--spacing-checkout-control-height)] flex flex-row gap-[10px] p-[12px_24px_12px_12px] justify-center items-center border border-input rounded-input">
+                      <Text variant="body-md" tone="muted">ENS ou carteira secundária (opcional)</Text>
+                    </div>
+                  </FormItem>
+
+                  <FormItem className="space-y-gutter-xs">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
+                      <FormLabel className="font-normal">Código de indicação</FormLabel>
+                      <span className="text-[22px]/[29px] font-mono text-coral">*</span>
+                    </div>
+                    <input className="w-full h-[var(--spacing-checkout-control-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" />
+                  </FormItem>
+
+                  <FormItem className="w-[var(--spacing-checkout-ens-select-width)] h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
+                      <FormLabel className="font-normal">Nome ENS</FormLabel>
+                      <span className="text-[22px]/[29px] font-mono text-coral">*</span>
+                    </div>
+                    <div className="w-[var(--spacing-checkout-ens-select-width)] h-[var(--spacing-checkout-ens-select-height)] shrink-0 flex flex-col gap-[10px] p-[10px_8px_12px_10px] justify-start items-start border border-input rounded-input">
+                      <div className="w-fit h-fit shrink-0 flex flex-row gap-[6px] justify-start items-end">
+                        <Text variant="label-md">.eth</Text>
+                        <ArrowDown className="w-[18px] h-[18px] shrink-0" strokeWidth={1.6} />
+                      </div>
+                    </div>
+                  </FormItem>
+                </div>
+              </div>
+
+              <div className="w-fit h-fit shrink-0 flex flex-row gap-[8px] justify-start items-start">
+                <div className="w-[15px] h-[15px] shrink-0 border-2 border-primary rounded-full" />
+                <Text variant="label-md">Usar outra carteira?</Text>
+              </div>
+
+              <div className="w-[350px] h-fit shrink-0 flex flex-col gap-[12px] justify-start items-start">
+                <Text variant="label-md">Observação do colecionador (opcional)</Text>
+                <textarea className="w-full h-[var(--spacing-checkout-observacao-height)] shrink-0 border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary" placeholder="" />
               </div>
             </div>
 
-            {/* Usar outra carteira? */}
-            <div className="w-fit h-fit shrink-0 flex flex-row gap-[8px] justify-start items-start">
-              <div className="w-[15px] h-[15px] shrink-0 border-2 border-primary rounded-full" />
-              <Text variant="label-md">Usar outra carteira?</Text>
-            </div>
+            {/* Right column */}
+            <div className="w-[var(--spacing-checkout-nfts-width)] shrink-0 h-fit flex flex-col gap-[12px] justify-start items-start">
+              <Text variant="title-md" className="font-bold">Seus NFTs</Text>
 
-            {/* Observação do colecionador (opcional) */}
-            <div className="w-[350px] h-fit shrink-0 flex flex-col gap-[12px] justify-start items-start">
-              <Text variant="label-md">Observação do colecionador (opcional)</Text>
-              <textarea
-                className="w-full h-[var(--spacing-checkout-observacao-height)] shrink-0 border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary"
-                placeholder=""
-              />
-            </div>
-          </div>
-
-          {/* Right column - w-405px: Seus NFTs + resumo + carteira + botão */}
-          <div className="w-[var(--spacing-checkout-nfts-width)] shrink-0 h-fit flex flex-col gap-[12px] justify-start items-start">
-            <Text variant="title-md" className="font-bold">
-              Seus NFTs
-            </Text>
-
-            <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] justify-start items-start">
-              {/* NFTs | Subtotal header */}
-              <div className="w-full h-fit shrink-0 flex flex-row gap-[286px] justify-between items-center">
-                <Text variant="body-md" className="font-bold">NFTs</Text>
-                <Text variant="body-md" className="font-medium">Subtotal</Text>
-              </div>
-              <svg
-                viewBox="0 0 405 1"
-                preserveAspectRatio="none"
-                className="w-full h-[1px] shrink-0"
-              >
-                <rect y="-0.15" width="405" height="0.3" fill="#d28a4c" />
-              </svg>
-
-              {/* Lista de NFTs do carrinho */}
               <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] justify-start items-start">
-                {quote?.items.map((item) => (
-                  <div
-                    key={item.nftId}
-                    className="w-full h-[70px] shrink-0 flex flex-col gap-[10px] p-[0px_16px_0px_4px] justify-start items-start bg-surface-card"
-                  >
-                    <div className="w-fit h-fit shrink-0 flex flex-row gap-[8px] justify-start items-center">
-                      <div
-                        className="w-[70px] h-[70px] shrink-0 rounded-md"
-                        style={{
+                <div className="w-full h-fit shrink-0 flex flex-row gap-[286px] justify-between items-center">
+                  <Text variant="body-md" className="font-bold">NFTs</Text>
+                  <Text variant="body-md" className="font-medium">Subtotal</Text>
+                </div>
+                <svg viewBox="0 0 405 1" preserveAspectRatio="none" className="w-full h-[1px] shrink-0">
+                  <rect y="-0.15" width="405" height="0.3" fill="#d28a4c" />
+                </svg>
+
+                <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] justify-start items-start">
+                  {quote?.items.map((item) => (
+                    <div key={item.nftId} className="w-full h-[70px] shrink-0 flex flex-col gap-[10px] p-[0px_16px_0px_4px] justify-start items-start bg-surface-card">
+                      <div className="w-fit h-fit shrink-0 flex flex-row gap-[8px] justify-start items-center">
+                        <div className="w-[70px] h-[70px] shrink-0 rounded-md" style={{
                           backgroundImage: `url(/assets/ntfs/NFT Artwork ${String(Math.min(12, Math.max(1, parseInt(item.nftId.replace(/\D/g, '')) || 1))).padStart(2, '0')}.png)`,
                           backgroundSize: 'cover',
                           backgroundPosition: 'center',
-                        }}
-                      />
-                      <div className="w-[154px] shrink-0 h-fit flex flex-col gap-[6px] justify-start items-start">
-                        <Text variant="body-md" className="font-bold">
-                          NFT #{item.nftId.replace(/.*-/, '')}
-                        </Text>
-                        <Text variant="caption" tone="muted">
-                          ID do token: #{item.nftId}
-                        </Text>
-                      </div>
-                      <div className="w-fit shrink-0 h-fit flex flex-row gap-[20px] justify-start items-center">
-                        <Text variant="caption" tone="muted" className="text-right">
-                          (x {item.quantity})
-                        </Text>
-                        <Text variant="body-md" className="font-bold text-accent text-right">
-                          {item.lineTotalEth} ETH
-                        </Text>
+                        }} />
+                        <div className="w-[154px] shrink-0 h-fit flex flex-col gap-[6px] justify-start items-start">
+                          <Text variant="body-md" className="font-bold">NFT #{item.nftId.replace(/.*-/, '')}</Text>
+                          <Text variant="caption" tone="muted">ID do token: #{item.nftId}</Text>
+                        </div>
+                        <div className="w-fit shrink-0 h-fit flex flex-row gap-[20px] justify-start items-center">
+                          <Text variant="caption" tone="muted" className="text-right">(x {item.quantity})</Text>
+                          <Text variant="body-md" className="font-bold text-accent text-right">{item.lineTotalEth} ETH</Text>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Resumo financeiro */}
-            <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] justify-start items-center">
-              <Text variant="body-md" tone="default" className="text-center">
-                Tem um código promocional? Aplique aqui
-              </Text>
-
-              <div className="w-full h-fit shrink-0 flex flex-row gap-[150px] justify-between items-center">
-                <Text variant="label-md">Subtotal</Text>
-                <Text variant="body-md">{quote?.subtotalEth ?? '0'} ETH</Text>
-              </div>
-
-              <div className="w-full h-fit shrink-0 flex flex-row gap-[62px] justify-between items-center">
-                <Text variant="label-md">Desconto do lançamento</Text>
-                <Text variant="label-md">(-) 00.00</Text>
-              </div>
-
-              <div className="w-full h-fit shrink-0 flex flex-row gap-[114px] justify-between items-center">
-                <Text variant="label-md">Taxa de rede</Text>
-                <Text variant="body-md">{quote?.networkFeeEth ?? '0'} ETH</Text>
-              </div>
-
-              <Text variant="caption" tone="primary" className="text-center">
-                Taxa estimada
-              </Text>
-
-              <svg
-                viewBox="0 0 405 1"
-                preserveAspectRatio="none"
-                className="w-full h-[1px] shrink-0"
-              >
-                <rect y="-0.15" width="405" height="0.3" fill="#d28a4c" />
-              </svg>
-
-              <div className="w-[321px] h-fit shrink-0 flex flex-row gap-[163px] justify-between items-center">
-                <Text variant="body-md" className="font-bold">Total</Text>
-                <Text variant="body-md" className="font-bold text-primary">
-                  {quote?.totalEth ?? '0'} ETH
-                </Text>
-              </div>
-            </div>
-
-            {/* Carteira e rede */}
-            <div className="w-full h-fit shrink-0 flex flex-col gap-[20px] justify-start items-start">
-              <Text variant="title-md" className="font-bold text-center">
-                Carteira e rede
-              </Text>
-
-              <div className="w-full h-fit shrink-0 flex flex-col gap-[24px] justify-start items-start">
-                {/* Supported wallet brands */}
-                <div className="w-full h-[var(--spacing-checkout-select-height)] shrink-0 flex flex-col gap-[10px] p-[var(--spacing-checkout-wallet-brands-padding)] justify-start items-start border border-input rounded-input">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-[10px] justify-start items-center">
-                    <div className="w-[16px] h-[16px] shrink-0 border-1.2 border-primary rounded-full" />
-                    <div className="w-[224px] h-[26px] shrink-0 flex flex-row gap-[10px] p-[8px_0px_8px_8px] justify-center items-center bg-surface-dark border border-outline-variant rounded-cta">
-                      <Text variant="caption" className="font-bold text-accent tracking-[0.1px]">
-                        METAMASK • WALLETCONNECT • COINBASE
-                      </Text>
-                    </div>
-                  </div>
-                </div>
-
-                {/* MetaMask */}
-                <div className="w-full h-[var(--spacing-checkout-select-height)] shrink-0 flex flex-col gap-[10px] p-[var(--spacing-checkout-wallet-metamask-padding)] justify-start items-start border border-input rounded-input">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-[10px] justify-start items-center">
-                    <div className="w-[16px] h-[16px] shrink-0 border-1.2 border-primary rounded-full" />
-                    <Text variant="label-md">MetaMask</Text>
-                  </div>
-                </div>
-
-                {/* Coinbase Wallet (selected) */}
-                <div className="w-full h-[var(--spacing-checkout-select-height)] shrink-0 flex flex-col gap-[10px] p-[var(--spacing-checkout-wallet-coinbase-padding)] justify-start items-start border border-primary rounded-input">
-                  <div className="w-fit h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center">
-                    <div className="w-[39px] h-fit shrink-0 flex flex-row gap-[12px] justify-between items-center relative">
-                      <div className="w-[16px] h-[16px] shrink-0 border-1.2 border-primary rounded-full relative" />
-                      <div className="w-[10px] h-[10px] absolute left-[3px] top-[3px] bg-primary rounded-full" />
-                    </div>
-                    <Text variant="label-md">Coinbase Wallet</Text>
-                  </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Seleção de carteira (RHF) */}
-              <FormField
-                name="walletId"
-                render={({ field }) => (
-                  <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
-                    <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
-                      <FormLabel className="font-normal">Selecione sua carteira cadastrada</FormLabel>
-                      <span className="text-[22px]/[29px] font-mono text-coral">*</span>
-                    </div>
-                    <FormControl>
-                      <select
-                        {...field}
-                        className="w-full h-[var(--spacing-checkout-select-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
-                      >
-                        <option value="">Escolha uma carteira cadastrada</option>
-                        {wallets.map((wallet) => (
-                          <option
-                            key={wallet.id}
-                            value={wallet.id}
-                            disabled={isWalletsLoading}
-                          >
-                            {wallet.label} ({wallet.network}) · {wallet.address}
-                          </option>
-                        ))}
-                      </select>
-                    </FormControl>
-                    <FormDescription>
-                      A rede é definida pela carteira escolhida. Verifique o
-                      endereço antes de confirmar.
-                    </FormDescription>
-                    <FormMessage />
-                  </div>
-                )}
-              />
+              {/* Resumo financeiro */}
+              <div className="w-full h-fit shrink-0 flex flex-col gap-[12px] justify-start items-center">
+                <Text variant="body-md" tone="default" className="text-center">Tem um código promocional? Aplique aqui</Text>
+                <div className="w-full h-fit shrink-0 flex flex-row gap-[150px] justify-between items-center">
+                  <Text variant="label-md">Subtotal</Text>
+                  <Text variant="body-md">{quote?.subtotalEth ?? '0'} ETH</Text>
+                </div>
+                <div className="w-full h-fit shrink-0 flex flex-row gap-[62px] justify-between items-center">
+                  <Text variant="label-md">Desconto do lançamento</Text>
+                  <Text variant="label-md">(-) 00.00</Text>
+                </div>
+                <div className="w-full h-fit shrink-0 flex flex-row gap-[114px] justify-between items-center">
+                  <Text variant="label-md">Taxa de rede</Text>
+                  <Text variant="body-md">{quote?.networkFeeEth ?? '0'} ETH</Text>
+                </div>
+                <Text variant="caption" tone="primary" className="text-center">Taxa estimada</Text>
+                <svg viewBox="0 0 405 1" preserveAspectRatio="none" className="w-full h-[1px] shrink-0">
+                  <rect y="-0.15" width="405" height="0.3" fill="#d28a4c" />
+                </svg>
+                <div className="w-[321px] h-fit shrink-0 flex flex-row gap-[163px] justify-between items-center">
+                  <Text variant="body-md" className="font-bold">Total</Text>
+                  <Text variant="body-md" className="font-bold text-primary">{quote?.totalEth ?? '0'} ETH</Text>
+                </div>
+              </div>
 
-              {/* Botão Confirmar compra */}
-              <button
-                type="button"
-                onClick={handleConfirmPurchase}
-                className="w-full h-[var(--spacing-checkout-confirm-button-height)] shrink-0 flex flex-row gap-0 p-[var(--spacing-checkout-wallet-selected-padding)] justify-center items-center bg-primary rounded-checkout-button disabled:opacity-50 disabled:pointer-events-none"
-                disabled={isSubmitting || createOrderMutation.isPending || wallets.length === 0}
-              >
-                <Text variant="body-md" className="flex-1 text-primary-foreground font-bold text-center">
-                  {createOrderMutation.isPending ? 'Processando…' : 'Confirmar compra'}
-                </Text>
-              </button>
+              {/* Carteira e rede */}
+              <div className="w-full h-fit shrink-0 flex flex-col gap-[20px] justify-start items-start">
+                <Text variant="title-md" className="font-bold text-center">Carteira e rede</Text>
+
+                <div className="w-full h-fit shrink-0 flex flex-col gap-[24px] justify-start items-start">
+                  <div className="w-full h-[var(--spacing-checkout-select-height)] shrink-0 flex flex-col gap-[10px] p-[var(--spacing-checkout-wallet-brands-padding)] justify-start items-start border border-input rounded-input">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-[10px] justify-start items-center">
+                      <div className="w-[16px] h-[16px] shrink-0 border-1.2 border-primary rounded-full" />
+                      <div className="w-[224px] h-[26px] shrink-0 flex flex-row gap-[10px] p-[8px_0px_8px_8px] justify-center items-center bg-surface-dark border border-outline-variant rounded-cta">
+                        <Text variant="caption" className="font-bold text-accent tracking-[0.1px]">METAMASK • WALLETCONNECT • COINBASE</Text>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="w-full h-[var(--spacing-checkout-select-height)] shrink-0 flex flex-col gap-[10px] p-[var(--spacing-checkout-wallet-metamask-padding)] justify-start items-start border border-input rounded-input">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-[10px] justify-start items-center">
+                      <div className="w-[16px] h-[16px] shrink-0 border-1.2 border-primary rounded-full" />
+                      <Text variant="label-md">MetaMask</Text>
+                    </div>
+                  </div>
+
+                  <div className="w-full h-[var(--spacing-checkout-select-height)] shrink-0 flex flex-col gap-[10px] p-[var(--spacing-checkout-wallet-coinbase-padding)] justify-start items-start border border-primary rounded-input">
+                    <div className="w-fit h-fit shrink-0 flex flex-row gap-[12px] justify-start items-center">
+                      <div className="w-[39px] h-fit shrink-0 flex flex-row gap-[12px] justify-between items-center relative">
+                        <div className="w-[16px] h-[16px] shrink-0 border-1.2 border-primary rounded-full relative" />
+                        <div className="w-[10px] h-[10px] absolute left-[3px] top-[3px] bg-primary rounded-full" />
+                      </div>
+                      <Text variant="label-md">Coinbase Wallet</Text>
+                    </div>
+                  </div>
+
+                  <FormField name="walletId" render={({ field }) => (
+                    <div className="w-full h-fit shrink-0 flex flex-col gap-[var(--spacing-checkout-field-group-gap)]">
+                      <div className="w-fit h-fit shrink-0 flex flex-row gap-0 items-center">
+                        <FormLabel className="font-normal">Selecione sua carteira cadastrada</FormLabel>
+                        <span className="text-[22px]/[29px] font-mono text-coral">*</span>
+                      </div>
+                      <FormControl>
+                        <select {...field} className="w-full h-[var(--spacing-checkout-select-height)] border border-input rounded-input bg-transparent px-3 py-1 text-body-sm text-foreground outline-none placeholder:text-secondary focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50">
+                          <option value="">Escolha uma carteira cadastrada</option>
+                          {wallets.map((wallet) => (
+                            <option key={wallet.id} value={wallet.id} disabled={isWalletsLoading}>
+                              {wallet.label} ({wallet.network}) · {wallet.address}
+                            </option>
+                          ))}
+                        </select>
+                      </FormControl>
+                      <FormDescription>A rede é definida pela carteira escolhida. Verifique o endereço antes de confirmar.</FormDescription>
+                      <FormMessage />
+                    </div>
+                  )} />
+
+                  <button type="button" onClick={handleConfirmPurchase} className="w-full h-[var(--spacing-checkout-confirm-button-height)] shrink-0 flex flex-row gap-0 p-[var(--spacing-checkout-wallet-selected-padding)] justify-center items-center bg-primary rounded-checkout-button disabled:opacity-50 disabled:pointer-events-none" disabled={isSubmitting || createOrderMutation.isPending || wallets.length === 0}>
+                    <Text variant="body-md" className="flex-1 text-primary-foreground font-bold text-center">{createOrderMutation.isPending ? 'Processando…' : 'Confirmar compra'}</Text>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
         </Form>
       </div>
-
-      {createOrderMutation.isError && (
-        <div role="alert" className="rounded-control border border-error bg-error/10 p-gutter-md text-error text-body-sm">
-          Não foi possível finalizar a compra. Verifique seus dados e tente
-          novamente.
-        </div>
-      )}
     </div>
+
+    {createOrderMutation.isError && (
+      <div role="alert" className="rounded-control border border-error bg-error/10 p-gutter-md text-error text-body-sm">
+        Não foi possível finalizar a compra. Verifique seus dados e tente novamente.
+      </div>
+    )}
+    </>
   )
 }
