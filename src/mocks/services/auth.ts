@@ -81,11 +81,18 @@ export function signup(input: SignupRequest): AuthResponse {
     createdAt,
   }
 
+  const username = input.email
+    .split('@')[0]
+    ?.replace(/[^a-z0-9._-]/gi, '')
+    .toLowerCase() || 'colecionador'
   db.users[user.id] = user
   db.profiles[user.id] = {
     userId: user.id,
     name: user.name,
+    username,
     email: user.email,
+    ensName: username,
+    walletNickname: 'Principal',
     updatedAt: createdAt,
   }
 

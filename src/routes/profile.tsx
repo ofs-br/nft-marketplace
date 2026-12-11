@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { ProfilePage } from '@/features/profile/components/profile-page'
 import { requireAuth } from '@/features/auth/session'
 import { getSafeInternalRedirect } from '@/shared/lib/guards'
 
@@ -11,12 +12,3 @@ export const Route = createFileRoute('/profile')({
   },
   component: ProfilePage,
 })
-
-function ProfilePage() {
-  return (
-    <section className="space-y-3">
-      <h1 className="text-headline-sm font-semibold">Profile</h1>
-      <p className="text-muted-foreground">Protected profile scaffold. Will support data/avatar/password editing with API validation and mobile layout.</p>
-    </section>
-  )
-}
