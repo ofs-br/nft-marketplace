@@ -2,7 +2,6 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { z } from 'zod'
 import { LoginPanel } from '@/features/auth/components/login-panel'
 import { getSafeInternalRedirect } from '@/shared/lib/guards'
-import { isMobileViewport } from '@/shared/lib/viewport'
 
 const loginSearchSchema = z.object({
   redirect: z.string().optional(),
@@ -19,8 +18,7 @@ function LoginPage() {
   const redirect = getSafeInternalRedirect(search.redirect, '/')
 
   const handleSuccess = () => {
-    const destination = isMobileViewport() ? '/' : redirect
-    void navigate({ href: destination })
+    void navigate({ href: redirect })
   }
 
   return (

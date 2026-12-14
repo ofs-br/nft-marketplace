@@ -99,7 +99,7 @@ test.describe('login modal', () => {
     ).toBeVisible()
   })
 
-  test('direct /login returns to the redirect target on desktop and home on mobile', async ({ page }) => {
+  test('direct /login returns to the redirect target on desktop and mobile', async ({ page }) => {
     await page.goto('/login?redirect=%2Fprofile')
 
     const panel = page.locator('section[aria-labelledby="login-title"]')
@@ -109,12 +109,8 @@ test.describe('login modal', () => {
     await panel.getByPlaceholder('Senha', { exact: true }).fill('password123')
     await panel.getByRole('button', { name: 'Entrar' }).click()
 
-    if (isMobile(page)) {
-      await expect(page).toHaveURL(/\/\?page=1$/)
-    } else {
-      await expect(page).toHaveURL(/\/profile$/)
-      await expect(page.getByRole('heading', { name: 'Perfil do colecionador' })).toBeVisible()
-    }
+    await expect(page).toHaveURL(/\/profile$/)
+    await expect(page.getByRole('heading', { name: 'Perfil do colecionador' })).toBeVisible()
   })
 
   test('direct /login ignores an external redirect target', async ({ page }) => {

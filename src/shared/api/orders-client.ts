@@ -15,15 +15,27 @@ function checkoutIdempotencyScope(input: CreateOrderRequest) {
   return `checkout:${actor}:${input.cartId}`
 }
 
-export async function createOrder(input: CreateOrderRequest, options: CreateOrderOptions = {}) {
-  const payload = createOrderRequestSchema.parse(input)
-  const fingerprint = buildOrderIdempotencyFingerprint({
+function orderFingerprint(payload: CreateOrderRequest) {
+  return buildOrderIdempotencyFingerprint({
     quoteVersion: payload.quoteVersion,
     cartId: payload.cartId,
     couponCode: payload.couponCode ?? null,
     wallet: payload.wallet,
   })
-  const computedKey = getOrCreateIdempotencyKey(checkoutIdempotencyScope(payload), fingerprint)
+}
+
+/**
+ * Same deterministic key used by `createOrder`, exposed so a checkout attempt
+ * can be retried with the exact same idempotency key.
+ */
+export function getCheckoutIdempotencyKey(input: CreateOrderRequest) {
+  const payload = createOrderRequestSchema.parse(input)
+  return getOrCreateIdempotencyKey(checkoutIdempotencyScope(payload), orderFingerprint(payload))
+}
+
+export async function createOrder(input: CreateOrderRequest, options: CreateOrderOptions = {}) {
+  const payload = createOrderRequestSchema.parse(input)
+  const computedKey = getOrCreateIdempotencyKey(checkoutIdempotencyScope(payload), orderFingerprint(payload))
   const { idempotencyKey, headers, ...axiosConfig } = options
 
   const response = await http.post('/orders', payload, {

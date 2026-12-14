@@ -17,7 +17,7 @@ export interface CartLineViewModel {
   maxPerOrder?: number
 }
 
-function tokenLabel(nftId: string) {
+export function tokenLabel(nftId: string) {
   const suffix = nftId.replace(/^nft_/, '').padStart(4, '0')
   return `#${suffix}`
 }
