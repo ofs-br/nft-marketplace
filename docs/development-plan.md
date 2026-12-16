@@ -124,17 +124,19 @@
 - **Checks:** lint/typecheck/unit/build + E2E `checkout.spec.ts` (compra confirmada, recusado+retry, timeout-recovery) e `login.spec.ts` (redirect mobile preservado).
 - **Aceite:** nenhum pedido duplicado; quote stale não confirma; recuperação por mesma chave no timeout.
 - **Evidências:** branch `feat/pr06-checkout` (PR pendente). `src/routes/checkout.tsx`, `src/features/checkout/**` (form, wallet section, summary/confirmation, submit+tracking+connection hooks, quote-compare/errors/storage/schema), `src/routes/__root.tsx` (checkout header-desktop-only), `src/routes/login.tsx` (redirect interno preservado no mobile), `src/shared/api/orders-client.ts` (`getCheckoutIdempotencyKey`). Unit: `checkout-schema.test.ts`, `checkout-quote-compare.test.ts`, `checkout-errors.test.ts` (100 testes no total). E2E: `src/test/e2e/checkout.spec.ts` (6 cenários desktop+mobile), `src/test/e2e/login.spec.ts` atualizado. `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm build` e Playwright checkout/login verdes.
-- **Limites/desvios:** confirmação fica inline na rota `/checkout` (sem etapa de review separada); `/orders/$orderId` permanece PR7. Ajuste visual no formulário desktop: borda `1px solid var(--outline)` (#3f2319), controles e sufixo `.eth` com 40px de altura, textarea com largura até 414px e altura 180px (Pencil: 350×152px) para evitar campo pequeno/scroll vertical; detalhe em `docs/architecture.md`. No mobile a seleção de provider é simulada (dialog conectar/recusar, endereço determinístico só para a compra); no desktop o modo “Usar outra carteira?” permite endereço manual validado por rede. A revalidação compara campos monetários/itens (não apenas `version`, pois o mock incrementa versão a cada POST).
+- **Limites/desvios:** no PR6 a confirmação era inline em `/checkout` (sem etapa de review separada); no PR7 passou a ser canônica em `/orders/$orderId`. Ajuste visual no formulário desktop: borda `1px solid var(--outline)` (#3f2319), controles e sufixo `.eth` com 40px de altura, textarea com largura até 414px e altura 180px (Pencil: 350×152px) para evitar campo pequeno/scroll vertical; detalhe em `docs/architecture.md`. No mobile a seleção de provider é simulada (dialog conectar/recusar, endereço determinístico só para a compra); no desktop o modo “Usar outra carteira?” permite endereço manual validado por rede. A revalidação compara campos monetários/itens (não apenas `version`, pois o mock incrementa versão a cada POST).
 
 ### PR7 — Confirmação/Recibo
-- [ ] Rota `/orders/$orderId` com fetch por id.
-- [ ] Estados: pending/confirmed/refused com UI e polling/refetch.
-- [ ] Recibo snapshot imutável (itens, qty, preços, desconto, taxa, total, tx ref, link simulado).
-- [ ] Confirmado: remover apenas itens/quantidades comprados; carrinho restante preservado.
-- [ ] Pendente: recuperar após refresh/reconexão.
-- [ ] Acesso negado/outro usuário/404 tratados.
-- **Checks:** E2E recuperação/refused/confirmed.
+- [x] Rota `/orders/$orderId` com fetch por id.
+- [x] Estados: pending/confirmed/refused com UI e polling/refetch.
+- [x] Recibo snapshot imutável (itens, qty, preços, desconto, taxa, total, tx ref, link simulado).
+- [x] Confirmado: remover apenas itens/quantidades comprados; carrinho restante preservado.
+- [x] Pendente: recuperar após refresh/reconexão.
+- [x] Acesso negado/outro usuário/404 tratados.
+- **Checks:** lint/typecheck/unit/build + E2E `checkout.spec.ts` e `order-confirmation.spec.ts` (desktop+mobile).
 - **Aceite:** terminal não regride; snapshot não muda.
+- **Evidências:** branch `feat/pr07-order-confirmation` (PR pendente). Confirmação canônica em `/orders/$orderId` (opção 2.A aprovada): `src/routes/orders/$orderId.tsx`, `src/features/orders/**` (página, recibo, estados, hook de polling e helpers puros), `src/features/checkout/hooks/use-order-redirect.ts` e ajuste do submit para navegar para o pedido. Tokens semânticos novos em `globals.css` (`order-receipt-*`). Unit: `src/test/unit/order-format.test.ts`, `src/test/unit/order-status.test.ts`. E2E: `src/test/e2e/checkout.spec.ts` ajustado e `src/test/e2e/order-confirmation.spec.ts` novo (snapshot, polling/refresh com cenário `payment-pending`, carrinho parcial preservado, refused+retry, 404, 403 outro usuário). `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` (107) e `pnpm build` verdes; Playwright checkout/order verdes em desktop e mobile.
+- **Limites/desvios:** recibo segue `docs/design-system/recibo.html` (modal confirmed); pending/refused/404/403 usam o mesmo shell/cores/tokens, sem design próprio. O link “Ver no Etherscan” aponta para `txRef` simulado; “ID do token” é derivado do `nftId` (contrato não expõe token id). Realtime de negócio (PR8) permanece fora: a recuperação usa REST/polling/refetch; mobile é adaptação responsiva do modal desktop.
 
 ### PR8 — Realtime ponta a ponta
 - [x] Conectar socket após app ready; `session.authenticate` com token atual.

@@ -18,21 +18,16 @@ import { useAuthSession } from '@/features/auth/hooks/use-auth-session'
 import { useProfile } from '@/features/profile/hooks/use-profile'
 import { useWallets } from '@/features/wallets/hooks/use-wallets'
 import { buildCartLines } from '@/features/cart/lib/cart-lines'
-import { CheckoutConfirmation } from './checkout-confirmation'
+import { saveCheckoutOrderId } from '../lib/checkout-storage'
 import { CheckoutForm } from './checkout-form'
 import { CheckoutSummary } from './checkout-summary'
 import { CheckoutWalletSection } from './checkout-wallet-section'
 import { useCheckoutForm } from '../hooks/use-checkout-form'
 import { useCheckoutSubmit } from '../hooks/use-checkout-submit'
-import { useOrderTracking } from '../hooks/use-order-tracking'
+import { useOrderRedirect } from '../hooks/use-order-redirect'
 import { useWalletConnection } from '../hooks/use-wallet-connection'
 import type { CheckoutFormValues } from '../lib/checkout-schema'
-import {
-  linesFromCart,
-  linesFromOrder,
-  totalsFromOrder,
-  totalsFromQuote,
-} from '../lib/checkout-lines'
+import { linesFromCart, totalsFromQuote } from '../lib/checkout-lines'
 import type { WalletProvider } from '../lib/wallet-providers'
 
 function CheckoutSkeleton() {
@@ -130,7 +125,7 @@ export function CheckoutPage() {
 
   const form = useCheckoutForm(profile, primaryWallet)
   const connection = useWalletConnection()
-  const tracking = useOrderTracking(userId)
+  useOrderRedirect(userId)
 
   const [explicitWalletId, setExplicitWalletId] = useState<string | undefined>(undefined)
   const [mobileSource, setMobileSource] = useState<'registered' | 'connected'>('registered')
@@ -157,7 +152,10 @@ export function CheckoutPage() {
     profile,
     primaryWallet,
     form,
-    onOrderCreated: tracking.start,
+    onOrderCreated: (order) => {
+      saveCheckoutOrderId(userId, order.id)
+      void navigate({ to: '/orders/$orderId', params: { orderId: order.id } })
+    },
   })
 
   const detailQueries = useQueries({
@@ -181,9 +179,8 @@ export function CheckoutPage() {
     [cart, nftsById, quoteQuery.data],
   )
 
-  const order = tracking.order
-  const lines = order ? linesFromOrder(order.items) : cartLines
-  const totals = order ? totalsFromOrder(order) : totalsFromQuote(quoteQuery.data)
+  const lines = cartLines
+  const totals = totalsFromQuote(quoteQuery.data)
 
   const mobilePurchaseWallet: CheckoutWallet | undefined =
     mobileSource === 'connected' && connection.status === 'connected' && connection.address && connection.network
@@ -246,17 +243,6 @@ export function CheckoutPage() {
     void submitter.submit({ wallet: mobilePurchaseWallet })
   }
 
-  const handleRetryPayment = async () => {
-    await tracking.reset()
-    if (window.matchMedia('(max-width: 1023px)').matches) {
-      if (mobilePurchaseWallet) void submitter.submit({ wallet: mobilePurchaseWallet })
-      return
-    }
-    const values = form.getValues()
-    const wallet = desktopPurchaseWallet(values)
-    if (wallet) void submitter.submit({ values, wallet })
-  }
-
   const scrollToWalletOptions = () => {
     document.getElementById('checkout-wallet-options')?.scrollIntoView({
       behavior: 'smooth',
@@ -292,7 +278,7 @@ export function CheckoutPage() {
     )
   }
 
-  if (cart.items.length === 0 && tracking.stage === 'form') {
+  if (cart.items.length === 0) {
     return (
       <EmptyState
         title="Seu carrinho está vazio"
@@ -307,20 +293,6 @@ export function CheckoutPage() {
       />
     )
   }
-
-  const renderConfirmation = (mode: 'desktop' | 'mobile') =>
-    tracking.stage === 'form' ? null : (
-      <CheckoutConfirmation
-        variant={tracking.stage}
-        order={order}
-        message={tracking.verifyError?.message}
-        isVerifying={tracking.isVerifying}
-        mode={mode}
-        onRefresh={tracking.refresh}
-        onRetry={handleRetryPayment}
-        onRetryPayment={() => void handleRetryPayment()}
-      />
-    )
 
   const noWallets = wallets.length === 0
 
@@ -365,7 +337,6 @@ export function CheckoutPage() {
             purchaseNetwork={desktopNetwork}
             connection={connection}
             onProviderClick={handleProviderClick}
-            confirmation={renderConfirmation('desktop')}
           />
         </div>
         {submitter.submitError ? (
@@ -379,70 +350,64 @@ export function CheckoutPage() {
         <div className="mx-auto flex w-full max-w-mobile flex-col gap-gutter-md">
           <MobileScreenHeader onBack={() => void navigate({ to: '/cart' })} />
 
-          {tracking.stage === 'form' ? (
-            <>
-              <div className="flex w-full items-center justify-between gap-4">
-                <p className="font-mono text-checkout-name font-bold text-foreground">
-                  Carteira conectada
-                </p>
-                <button
-                  type="button"
-                  onClick={scrollToWalletOptions}
-                  className="font-mono text-checkout-meta font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  Trocar carteira
-                </button>
-              </div>
+          <div className="flex w-full items-center justify-between gap-4">
+            <p className="font-mono text-checkout-name font-bold text-foreground">
+              Carteira conectada
+            </p>
+            <button
+              type="button"
+              onClick={scrollToWalletOptions}
+              className="font-mono text-checkout-meta font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Trocar carteira
+            </button>
+          </div>
 
-              <div id="checkout-wallet-options">
-                <CheckoutWalletSection
-                  mode="mobile"
-                  wallets={wallets}
-                  selectedWalletId={selectedWalletId}
-                  onSelectWallet={handleSelectWallet}
-                  useAnotherWallet={mobileAnother}
-                  purchaseAddress={connection.status === 'connected' ? connection.address : undefined}
-                  purchaseNetwork={connection.status === 'connected' ? connection.network : undefined}
-                  connection={connection}
-                  onProviderClick={handleProviderClick}
-                  disabled={submitter.submitting}
-                />
-              </div>
+          <div id="checkout-wallet-options">
+            <CheckoutWalletSection
+              mode="mobile"
+              wallets={wallets}
+              selectedWalletId={selectedWalletId}
+              onSelectWallet={handleSelectWallet}
+              useAnotherWallet={mobileAnother}
+              purchaseAddress={connection.status === 'connected' ? connection.address : undefined}
+              purchaseNetwork={connection.status === 'connected' ? connection.network : undefined}
+              connection={connection}
+              onProviderClick={handleProviderClick}
+              disabled={submitter.submitting}
+            />
+          </div>
 
-              <div className="flex w-full items-center justify-end gap-checkout-total-gap">
-                <span className="font-mono text-checkout-name font-bold text-foreground">Total:</span>
-                <span className="font-mono text-checkout-total font-bold text-accent">
-                  {totals.totalEth ? `${totals.totalEth} ETH` : '—'}
-                </span>
-              </div>
+          <div className="flex w-full items-center justify-end gap-checkout-total-gap">
+            <span className="font-mono text-checkout-name font-bold text-foreground">Total:</span>
+            <span className="font-mono text-checkout-total font-bold text-accent">
+              {totals.totalEth ? `${totals.totalEth} ETH` : '—'}
+            </span>
+          </div>
 
-              {noWallets ? (
-                <p role="alert" className="font-mono text-helper text-error">
-                  Cadastre uma carteira para finalizar a compra.{' '}
-                  <Link to="/wallets" className="underline underline-offset-2">
-                    Ir para carteiras
-                  </Link>
-                </p>
-              ) : null}
-              {submitter.submitError ? (
-                <p role="alert" className="font-mono text-helper text-error">
-                  {submitter.submitError}
-                </p>
-              ) : null}
+          {noWallets ? (
+            <p role="alert" className="font-mono text-helper text-error">
+              Cadastre uma carteira para finalizar a compra.{' '}
+              <Link to="/wallets" className="underline underline-offset-2">
+                Ir para carteiras
+              </Link>
+            </p>
+          ) : null}
+          {submitter.submitError ? (
+            <p role="alert" className="font-mono text-helper text-error">
+              {submitter.submitError}
+            </p>
+          ) : null}
 
-              <Button
-                type="button"
-                onClick={handleMobileSubmit}
-                disabled={!canSubmit}
-                style={{ backgroundImage: 'var(--gradient-checkout-cta)' }}
-                className="h-checkout-cta w-full rounded-checkout-cta font-mono text-label-lg font-bold text-primary-foreground hover:bg-none hover:brightness-105 disabled:opacity-60"
-              >
-                {submitter.submitting ? 'Processando compra...' : 'Confirmar compra'}
-              </Button>
-            </>
-          ) : (
-            renderConfirmation('mobile')
-          )}
+          <Button
+            type="button"
+            onClick={handleMobileSubmit}
+            disabled={!canSubmit}
+            style={{ backgroundImage: 'var(--gradient-checkout-cta)' }}
+            className="h-checkout-cta w-full rounded-checkout-cta font-mono text-label-lg font-bold text-primary-foreground hover:bg-none hover:brightness-105 disabled:opacity-60"
+          >
+            {submitter.submitting ? 'Processando compra...' : 'Confirmar compra'}
+          </Button>
         </div>
       </div>
 

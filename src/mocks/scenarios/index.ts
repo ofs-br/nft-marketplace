@@ -12,6 +12,7 @@ export const scenarios = [
   'order-timeout-recovery',
   'payment-confirmed',
   'payment-refused',
+  'payment-pending',
 ] as const
 
 export type ScenarioId = (typeof scenarios)[number]
@@ -134,6 +135,13 @@ export const scenarioConfigs: Record<ScenarioId, ScenarioConfig> = {
     description: 'Orders are refused via order.updated after a short deterministic delay.',
     seed: 11,
     orderOutcome: 'refused',
+  },
+  'payment-pending': {
+    ...base,
+    id: 'payment-pending',
+    description: 'Orders stay pending; use POST /api/__mock/events/order-updated to progress them.',
+    seed: 12,
+    orderOutcome: 'pending',
   },
 }
 

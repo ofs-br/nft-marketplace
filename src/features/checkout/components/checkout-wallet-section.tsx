@@ -1,29 +1,34 @@
-import type { Wallet, WalletNetwork } from '@/shared/contracts/wallets'
-import { cn } from '@/shared/lib/utils'
-import { truncateAddress, walletAccountLabel, walletDisplayName } from '../lib/checkout-values'
-import { walletProviders, type WalletProvider } from '../lib/wallet-providers'
-import type { WalletConnectionController } from '../hooks/use-wallet-connection'
-import { CheckoutWalletCard, WalletRadioMark } from './checkout-wallet-card'
+import type { Wallet, WalletNetwork } from "@/shared/contracts/wallets";
+import { cn } from "@/shared/lib/utils";
+import {
+  truncateAddress,
+  walletAccountLabel,
+  walletDisplayName,
+} from "../lib/checkout-values";
+import { walletProviders, type WalletProvider } from "../lib/wallet-providers";
+import type { WalletConnectionController } from "../hooks/use-wallet-connection";
+import { CheckoutWalletCard, WalletRadioMark } from "./checkout-wallet-card";
 
 export interface CheckoutWalletSectionProps {
-  mode: 'desktop' | 'mobile'
-  wallets: Wallet[]
-  selectedWalletId?: string
-  onSelectWallet: (walletId: string) => void
-  useAnotherWallet: boolean
-  purchaseAddress?: string
-  purchaseNetwork?: string
-  connection: WalletConnectionController
-  onProviderClick: (provider: WalletProvider) => void
-  disabled?: boolean
+  mode: "desktop" | "mobile";
+  wallets: Wallet[];
+  selectedWalletId?: string;
+  onSelectWallet: (walletId: string) => void;
+  useAnotherWallet: boolean;
+  purchaseAddress?: string;
+  purchaseNetwork?: string;
+  connection: WalletConnectionController;
+  onProviderClick: (provider: WalletProvider) => void;
+  disabled?: boolean;
 }
 
 function connectedProvider(purchaseAddress?: string, purchaseNetwork?: string) {
-  const address = purchaseAddress?.trim()
-  if (!address) return undefined
+  const address = purchaseAddress?.trim();
+  if (!address) return undefined;
   return walletProviders.find(
-    (provider) => provider.address === address && provider.network === purchaseNetwork,
-  )
+    (provider) =>
+      provider.address === address && provider.network === purchaseNetwork,
+  );
 }
 
 function ProviderMark({ provider }: { provider: WalletProvider }) {
@@ -34,7 +39,7 @@ function ProviderMark({ provider }: { provider: WalletProvider }) {
     >
       {provider.mark}
     </span>
-  )
+  );
 }
 
 function ProviderRow({
@@ -45,14 +50,14 @@ function ProviderRow({
   disabled,
   onClick,
 }: {
-  mode: 'desktop' | 'mobile'
-  provider: WalletProvider
-  selected: boolean
-  connecting: boolean
-  disabled?: boolean
-  onClick: () => void
+  mode: "desktop" | "mobile";
+  provider: WalletProvider;
+  selected: boolean;
+  connecting: boolean;
+  disabled?: boolean;
+  onClick: () => void;
 }) {
-  const mobile = mode === 'mobile'
+  const mobile = mode === "mobile";
   return (
     <button
       type="button"
@@ -61,18 +66,22 @@ function ProviderRow({
       disabled={disabled || connecting}
       onClick={onClick}
       className={cn(
-        'relative flex w-full items-center border text-left transition-colors duration-state-change ease-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60',
+        "relative flex w-full items-center border text-left transition-colors duration-state-change ease-state-change focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60",
         mobile
-          ? 'h-checkout-provider gap-4 rounded-checkout-provider bg-card px-4 shadow-[var(--shadow-checkout-provider)]'
-          : 'h-control-lg gap-3 rounded-checkout-field bg-transparent px-3 hover:border-outline-variant',
-        selected ? 'border-primary' : 'border-outline',
+          ? "h-checkout-provider gap-4 rounded-checkout-provider bg-card px-4 shadow-(--shadow-checkout-provider)"
+          : "h-control-lg gap-3 rounded-checkout-field bg-transparent px-3 hover:border-outline-variant",
+        selected ? "border-primary" : "border-outline",
       )}
     >
-      {mobile ? <ProviderMark provider={provider} /> : <WalletRadioMark selected={selected} />}
+      {mobile ? (
+        <ProviderMark provider={provider} />
+      ) : (
+        <WalletRadioMark selected={selected} />
+      )}
       <span
         className={cn(
-          'min-w-0 flex-1 font-mono text-foreground',
-          mobile ? 'text-label-md' : 'text-label-lg',
+          "min-w-0 flex-1 font-mono text-foreground",
+          mobile ? "text-label-md" : "text-label-lg",
         )}
       >
         {provider.label}
@@ -82,7 +91,7 @@ function ProviderRow({
       </span>
       {mobile ? <WalletRadioMark selected={selected} /> : null}
     </button>
-  )
+  );
 }
 
 export function CheckoutWalletSection({
@@ -97,35 +106,41 @@ export function CheckoutWalletSection({
   onProviderClick,
   disabled,
 }: CheckoutWalletSectionProps) {
-  const mobile = mode === 'mobile'
-  const adHocProvider = connectedProvider(purchaseAddress, purchaseNetwork)
-  const adHocSelected = useAnotherWallet && Boolean(purchaseAddress?.trim())
-  const adHocNetwork = purchaseNetwork as WalletNetwork | undefined
-  const connectingProvider = connection.status === 'connecting' ? connection.provider : undefined
+  const mobile = mode === "mobile";
+  const adHocProvider = connectedProvider(purchaseAddress, purchaseNetwork);
+  const adHocSelected = useAnotherWallet && Boolean(purchaseAddress?.trim());
+  const adHocNetwork = purchaseNetwork as WalletNetwork | undefined;
+  const connectingProvider =
+    connection.status === "connecting" ? connection.provider : undefined;
 
   const heading = (
     <h3
       id={`checkout-wallet-title-${mode}`}
       className={cn(
-        'w-full font-mono text-checkout-heading font-bold text-foreground',
-        mobile ? 'text-left' : 'text-center',
+        "w-full font-mono text-checkout-heading font-bold text-foreground",
+        mobile ? "text-left" : "text-center",
       )}
     >
       Carteira e rede
     </h3>
-  )
+  );
 
   return (
-    <section aria-labelledby={`checkout-wallet-title-${mode}`} className="w-full">
+    <section
+      aria-labelledby={`checkout-wallet-title-${mode}`}
+      className="w-full"
+    >
       {mobile ? null : heading}
 
-      <div className={cn('w-full', mobile ? 'mt-4 space-y-5' : 'mt-5 space-y-4')}>
+      <div
+        className={cn("w-full", mobile ? "mt-4 space-y-5" : "mt-5 space-y-4")}
+      >
         {adHocSelected && adHocNetwork ? (
           <CheckoutWalletCard
             selected
             onSelect={() => undefined}
-            name={adHocProvider?.label ?? 'Carteira para esta compra'}
-            account={truncateAddress(purchaseAddress?.trim() ?? '')}
+            name={adHocProvider?.label ?? "Carteira para esta compra"}
+            account={truncateAddress(purchaseAddress?.trim() ?? "")}
             network={adHocNetwork}
             providerMark={adHocProvider?.mark}
             disabled={disabled}
@@ -136,7 +151,7 @@ export function CheckoutWalletSection({
           <div
             role="radiogroup"
             aria-label="Carteiras cadastradas"
-            className={cn('space-y-4', mobile ? 'space-y-5' : undefined)}
+            className={cn("space-y-4", mobile ? "space-y-5" : undefined)}
           >
             {wallets.map((wallet) => (
               <CheckoutWalletCard
@@ -164,7 +179,11 @@ export function CheckoutWalletSection({
               METAMASK • WALLETCONNECT • COINBASE
             </p>
           )}
-          <div className="space-y-4" role="group" aria-label="Conectar outra carteira">
+          <div
+            className="space-y-4"
+            role="group"
+            aria-label="Conectar outra carteira"
+          >
             {walletProviders.map((provider) => (
               <ProviderRow
                 key={provider.id}
@@ -183,18 +202,21 @@ export function CheckoutWalletSection({
           </div>
         </div>
 
-        {connection.status === 'refused' && connection.provider ? (
+        {connection.status === "refused" && connection.provider ? (
           <p role="alert" className="font-mono text-helper text-error">
-            Conexão com {connection.provider.label} recusada. Escolha outra carteira ou tente
-            novamente.
+            Conexão com {connection.provider.label} recusada. Escolha outra
+            carteira ou tente novamente.
           </p>
         ) : null}
-        {connection.status === 'connecting' && connection.provider ? (
-          <p aria-live="polite" className="font-mono text-helper text-text-muted">
+        {connection.status === "connecting" && connection.provider ? (
+          <p
+            aria-live="polite"
+            className="font-mono text-helper text-text-muted"
+          >
             Conectando {connection.provider.label}...
           </p>
         ) : null}
       </div>
     </section>
-  )
+  );
 }
