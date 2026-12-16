@@ -48,25 +48,29 @@ test.describe('Checkout', () => {
 
     await page.getByRole('button', { name: 'Confirmar compra' }).filter({ visible: true }).click()
 
+    await expect(page).toHaveURL(/\/orders\/ord_/)
     await expect(
-      page.getByRole('heading', { name: 'Compra confirmada' }).filter({ visible: true }),
+      page.getByRole('heading', { name: 'Seus NFTs agora estão na sua carteira' }).filter({ visible: true }),
     ).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText(/Transação:/).filter({ visible: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ver no Etherscan' }).filter({ visible: true })).toBeVisible()
 
     await page.goto('/cart')
     await expect(page.getByText(/Seu carrinho está vazio/i).filter({ visible: true })).toBeVisible()
   })
 
-  test('shows the refused state and restores the cart on retry', async ({ page }) => {
+  test('shows the refused order and allows retry', async ({ page }) => {
     await prepareCheckout(page, 'payment-refused')
 
     await page.getByRole('button', { name: 'Confirmar compra' }).filter({ visible: true }).click()
 
+    await expect(page).toHaveURL(/\/orders\/ord_/)
     await expect(
       page.getByRole('heading', { name: 'Pagamento recusado' }).filter({ visible: true }),
     ).toBeVisible({ timeout: 15_000 })
 
     await page.getByRole('button', { name: 'Tentar novamente' }).filter({ visible: true }).click()
+    await expect(page).toHaveURL(/\/checkout$/)
+    await page.getByRole('button', { name: 'Confirmar compra' }).filter({ visible: true }).click()
     await expect(
       page.getByRole('heading', { name: 'Pagamento recusado' }).filter({ visible: true }),
     ).toBeVisible({ timeout: 15_000 })
@@ -77,8 +81,9 @@ test.describe('Checkout', () => {
 
     await page.getByRole('button', { name: 'Confirmar compra' }).filter({ visible: true }).click()
 
+    await expect(page).toHaveURL(/\/orders\/ord_/)
     await expect(
-      page.getByRole('heading', { name: 'Compra confirmada' }).filter({ visible: true }),
+      page.getByRole('heading', { name: 'Seus NFTs agora estão na sua carteira' }).filter({ visible: true }),
     ).toBeVisible({ timeout: 15_000 })
   })
 })

@@ -1,15 +1,15 @@
-import type { WalletNetwork } from '@/shared/contracts/wallets'
-import { cn } from '@/shared/lib/utils'
-import { walletNetworkLabel } from '../lib/checkout-values'
+import type { WalletNetwork } from "@/shared/contracts/wallets";
+import { cn } from "@/shared/lib/utils";
+import { walletNetworkLabel } from "../lib/checkout-values";
 
 interface CheckoutWalletCardProps {
-  selected: boolean
-  onSelect: () => void
-  name: string
-  account: string
-  network: WalletNetwork
-  providerMark?: string
-  disabled?: boolean
+  selected: boolean;
+  onSelect: () => void;
+  name: string;
+  account: string;
+  network: WalletNetwork;
+  providerMark?: string;
+  disabled?: boolean;
 }
 
 export function WalletRadioMark({ selected }: { selected: boolean }) {
@@ -17,15 +17,15 @@ export function WalletRadioMark({ selected }: { selected: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        'relative flex size-checkout-radio shrink-0 items-center justify-center rounded-full border',
-        selected ? 'border-primary' : 'border-outline-variant',
+        "relative flex size-checkout-radio shrink-0 items-center justify-center rounded-full border",
+        selected ? "border-primary" : "border-outline-variant",
       )}
     >
       {selected ? (
         <span className="size-checkout-radio-dot rounded-full bg-primary" />
       ) : null}
     </span>
-  )
+  );
 }
 
 /**
@@ -44,9 +44,9 @@ export function CheckoutWalletCard({
   return (
     <label
       className={cn(
-        'relative flex h-checkout-wallet-card w-full cursor-pointer items-center gap-4 rounded-checkout-wallet border bg-card px-5 text-left shadow-[var(--shadow-checkout-wallet)] transition-colors duration-state-change focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary',
-        selected ? 'border-primary' : 'border-transparent',
-        disabled ? 'pointer-events-none opacity-60' : undefined,
+        "relative flex h-checkout-wallet-card w-full cursor-pointer items-center gap-4 rounded-checkout-wallet border bg-card px-5 text-left shadow-(--shadow-checkout-wallet) transition-colors duration-state-change focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary",
+        selected ? "border-primary" : "border-transparent",
+        disabled ? "pointer-events-none opacity-60" : undefined,
       )}
     >
       <input
@@ -78,11 +78,14 @@ export function CheckoutWalletCard({
           {walletNetworkLabel(network)}
         </span>
       </span>
-      <span aria-hidden="true" className="flex shrink-0 flex-col items-center gap-1">
+      <span
+        aria-hidden="true"
+        className="flex shrink-0 flex-col items-center gap-1"
+      >
         <span className="size-checkout-menu-dot rounded-full bg-secondary" />
         <span className="size-checkout-menu-dot rounded-full bg-secondary" />
         <span className="size-checkout-menu-dot rounded-full bg-secondary" />
       </span>
     </label>
-  )
+  );
 }

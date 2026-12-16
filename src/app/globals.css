@@ -181,6 +181,10 @@
   --spacing-checkout-note: 180px;
   --spacing-checkout-total-gap: 28px;
   --spacing-checkout-order-thumb: 44px;
+  --spacing-order-receipt-header: 156px;
+  --spacing-order-receipt-icon: 80px;
+  --spacing-order-receipt-thumb: 64px;
+  --spacing-order-receipt-bar: 10px;
   --spacing-avatar: 50px;
   --spacing-avatar-preset: 36px;
   --spacing-ens-suffix: 78px;
@@ -188,6 +192,7 @@
   --container-auth: 500px;
   --container-mobile: 414px;
   --container-bottom-nav: 390px;
+  --container-order-receipt: 578px;
   --container-hero-copy: 600px;
   --container-hero-description: 557px;
   --container-detail-gallery: 573px;
