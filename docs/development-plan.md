@@ -114,15 +114,17 @@
 - **Limites:** a UI não promove/exclui carteira nem lista múltiplas secundárias; o fluxo "Esqueceu a senha"/segurança avançada permanece fora desta PR. O design Pencil de carteiras foi seguido (form principal + secundária vazia), com o desvio registrado em `docs/architecture.md`.
 
 ### PR6 — Checkout
-- [ ] Form comprador (RHF+Zod) + validação.
-- [ ] Selecionar carteira cadastrada/rede; simular conectar/recusar/desconectar.
-- [ ] Revisão antes do envio.
-- [ ] Obter/revalidar quote antes de confirmar (versão/expiração/fingerprint).
-- [ ] Mudança de preço/disponibilidade/cupom/taxa/total => bloquear e exigir nova confirmação.
-- [ ] Submit idempotente (`Idempotency-Key`); desabilitar durante envio; tratar clique repetido.
-- [ ] Tratar timeout: recuperar mesmo pedido pela mesma tentativa/chave.
-- **Checks:** unit idempotency/quote stale + E2E compra/falha/duplicado/timeout.
-- **Aceite:** nenhum pedido duplicado; quote stale não confirma.
+- [x] Form comprador (RHF+Zod) + validação.
+- [x] Selecionar carteira cadastrada/rede; simular conectar/recusar/desconectar.
+- [x] Revisão antes do envio.
+- [x] Obter/revalidar quote antes de confirmar (versão/expiração/fingerprint).
+- [x] Mudança de preço/disponibilidade/cupom/taxa/total => bloquear e exigir nova confirmação.
+- [x] Submit idempotente (`Idempotency-Key`); desabilitar durante envio; tratar clique repetido.
+- [x] Tratar timeout: recuperar mesmo pedido pela mesma tentativa/chave.
+- **Checks:** lint/typecheck/unit/build + E2E `checkout.spec.ts` (compra confirmada, recusado+retry, timeout-recovery) e `login.spec.ts` (redirect mobile preservado).
+- **Aceite:** nenhum pedido duplicado; quote stale não confirma; recuperação por mesma chave no timeout.
+- **Evidências:** branch `feat/pr06-checkout` (PR pendente). `src/routes/checkout.tsx`, `src/features/checkout/**` (form, wallet section, summary/confirmation, submit+tracking+connection hooks, quote-compare/errors/storage/schema), `src/routes/__root.tsx` (checkout header-desktop-only), `src/routes/login.tsx` (redirect interno preservado no mobile), `src/shared/api/orders-client.ts` (`getCheckoutIdempotencyKey`). Unit: `checkout-schema.test.ts`, `checkout-quote-compare.test.ts`, `checkout-errors.test.ts` (100 testes no total). E2E: `src/test/e2e/checkout.spec.ts` (6 cenários desktop+mobile), `src/test/e2e/login.spec.ts` atualizado. `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm build` e Playwright checkout/login verdes.
+- **Limites/desvios:** confirmação fica inline na rota `/checkout` (sem etapa de review separada); `/orders/$orderId` permanece PR7. Ajuste visual no formulário desktop: borda `1px solid var(--outline)` (#3f2319), controles e sufixo `.eth` com 40px de altura, textarea com largura até 414px e altura 180px (Pencil: 350×152px) para evitar campo pequeno/scroll vertical; detalhe em `docs/architecture.md`. No mobile a seleção de provider é simulada (dialog conectar/recusar, endereço determinístico só para a compra); no desktop o modo “Usar outra carteira?” permite endereço manual validado por rede. A revalidação compara campos monetários/itens (não apenas `version`, pois o mock incrementa versão a cada POST).
 
 ### PR7 — Confirmação/Recibo
 - [ ] Rota `/orders/$orderId` com fetch por id.

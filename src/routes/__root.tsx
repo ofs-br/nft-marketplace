@@ -52,14 +52,17 @@ function RootLayout() {
       ? "home"
       : pathname === "/cart"
         ? "cart"
-        : pathname === "/profile" || pathname === "/wallets"
-          ? "profile"
-          : undefined;
+        : pathname === "/checkout"
+          ? "market"
+          : pathname === "/profile" || pathname === "/wallets"
+            ? "profile"
+            : undefined;
   const homeRoute = pathname === "/";
-  // Home and NFT detail have their own mobile composition (search bar / hero
-  // with back action), so the desktop header is the only shell they need on
-  // large screens.
-  const headerDesktopOnly = homeRoute || pathname.startsWith("/nfts/");
+  // Home, NFT detail and checkout have their own mobile composition (search
+  // bar / hero / screen header), so the desktop header is the only shell they
+  // need on large screens.
+  const headerDesktopOnly =
+    homeRoute || pathname.startsWith("/nfts/") || pathname === "/checkout";
 
   const handleAuthClick = () => {
     if (isAuthenticated) {
