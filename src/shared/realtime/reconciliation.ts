@@ -57,14 +57,26 @@ export async function reconcileActiveResourcesOnReconnect(
   params: { nftIds?: string[]; userId?: string; guestId?: string; cartId?: string; coupon?: string | null; pendingOrderId?: string },
 ) {
   const tasks: Promise<unknown>[] = []
-  for (const nftId of params.nftIds ?? []) tasks.push(queryClient.invalidateQueries({ queryKey: queryKeys.nfts.detail(nftId) }))
+  for (const nftId of params.nftIds ?? []) {
+    tasks.push(queryClient.invalidateQueries({ queryKey: queryKeys.nfts.detail(nftId) }))
+  }
   tasks.push(queryClient.invalidateQueries({ queryKey: queryKeys.nfts.lists() }))
+
   if (params.userId || params.guestId) {
     tasks.push(queryClient.invalidateQueries({ queryKey: queryKeys.cart.current({ userId: params.userId, guestId: params.guestId }) }))
   }
-  if (params.cartId) tasks.push(queryClient.invalidateQueries({ queryKey: queryKeys.quote.current(params.cartId, params.coupon) }))
+
+  if (params.cartId) {
+    tasks.push(queryClient.invalidateQueries({ queryKey: queryKeys.quote.current(params.cartId, params.coupon) }))
+  } else if (params.userId || params.guestId) {
+    // Cart scope is known but cart id/coupon may not be loaded yet; invalidate
+    // all quote queries so the active quote refetches after reconnect.
+    tasks.push(queryClient.invalidateQueries({ queryKey: queryKeys.quote.all() }))
+  }
+
   if (params.userId && params.pendingOrderId) {
     tasks.push(queryClient.invalidateQueries({ queryKey: queryKeys.orders.detail(params.userId, params.pendingOrderId) }))
   }
+
   await Promise.all(tasks)
 }
