@@ -140,13 +140,15 @@
 
 ### PR8 — Realtime ponta a ponta
 - [x] Conectar socket após app ready; `session.authenticate` com token atual.
-- [ ] Handler `nft.updated`: invalidar detail/list/cart/quote afetados.
-- [ ] Handler `order.updated`: atualizar order detail; invalidar cart quando confirmado.
-- [ ] Dedupe `event.id`; guard versão por recurso; ignorar outro `userId`; ignorar stale/terminal regression.
-- [ ] `reconnect`: reconciliar NFTs visíveis, cart/quote, pending order via REST.
-- [ ] Logout/troca usuário: limpar listeners, auth socket, caches privados.
-- **Checks:** E2E com `socket.io-client` real + endpoints mock de evento.
-- **Aceite:** cenários de realtime do enunciado passam.
+- [x] Handler `nft.updated`: invalidar detail/list/cart/quote afetados.
+- [x] Handler `order.updated`: atualizar order detail; invalidar cart quando confirmado.
+- [x] Dedupe `event.id`; guard versão por recurso; ignorar outro `userId`; ignorar stale/terminal regression.
+- [x] `reconnect`: reconciliar NFTs visíveis, cart/quote, pending order via REST.
+- [x] Logout/troca usuário: limpar listeners, auth socket, caches privados.
+- **Checks:** `pnpm lint && pnpm typecheck && pnpm test:unit && pnpm build`; E2E focado realtime `src/test/e2e/realtime.spec.ts` + regressão `mock-network.spec.ts`/`order-confirmation.spec.ts` (Chromium desktop, `VITE_E2E=on`).
+- **Aceite:** cenários realtime focados passam (socket real + endpoints mock). Consolidação dos obrigatórios #9/#10 completos/polidos fica no PR10.
+- **Evidências:** branch `feat/pr8-realtime-end-to-end`. `src/app/realtime-lifecycle.tsx` registra listeners `nft.updated`/`order.updated`, aplica `applyRealtimeEvent` (validação Zod, dedupe por `event.id`, guard de versão por recurso, ignore de outro `userId`, sem regressão terminal) e reconcilia no `connect/reconnect` via REST (`nfts.detail` visíveis em cache, `nfts.list`, `cart.current` do escopo, `quote` atual/fallback `quote.all`, `orders.detail` pendente por `readCheckoutOrderId`). Troca de usuário/expiração reseta estado realtime e ressincroniza auth; logout/401 continuam limpando caches privados. Testes: `src/test/unit/realtime-reconciliation.test.ts`, `src/test/unit/realtime-active-resources.test.ts`, `src/test/e2e/realtime.spec.ts` (4 passed). Verificação: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` (23 files/121 tests), `pnpm build` verdes; Playwright focado realtime+regressões verdes (18 passed).
+- **Limites/desvios:** reconciliação usa invalidação TanStack Query (refetch REST) em vez de patchar payload no cache; isso é seguro e evita fonte paralela. E2E cobre efeitos ponta a ponta focados; cenários obrigatórios #9/#10 da matriz serão fechados/polidos no PR10.
 
 ### PR9 — A11y/responsividade/fidelidade
 - [ ] Passar teclado em todas as telas (incl. dialogs/drawers/selects/tabs).

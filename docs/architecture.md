@@ -225,7 +225,16 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 - On reconnect, refetch active resources via REST (visible NFTs, cart/quote, pending order). Events are not trusted as the only source.
 - The mock uses `@mswjs/socket.io-binding` 0.2.0 with MSW's `ws.link` handler. The client uses the real `socket.io-client` package and WebSocket-only transport; polling is disabled because the binding intercepts WebSocket upgrades.
 - MSW normalizes the Socket.IO `/socket.io/` prefix before matching the WebSocket URL, so the mock link matches the normalized root URL. REST control handlers publish `nft.updated` and `order.updated` through the same mock registry.
-- The binding wrapper does not implement full server parity (including rooms, namespaces, and broadcasting semantics). The mock registry scopes order events by `userId`; tests cover the actual browser client and binding. Reconnect/reconciliation behavior remains planned for later phases.
+- The binding wrapper does not implement full server parity (including rooms, namespaces, and broadcasting semantics). The mock registry scopes order events by `userId`; tests cover the actual browser client and binding.
+
+## PR8 realtime ponta a ponta (implementado)
+
+- **Lifecycle/conexão:** `src/app/realtime-lifecycle.tsx` conecta o `socket.io-client` real no mount (`connectSocket`), registra listeners `nft.updated` e `order.updated` e remove listeners no cleanup antes de `disconnectSocket()`. O auth do socket é ressincronizado no mount/mudança de sessão (`syncSocketAuth`) e também nos fluxos de login/logout/expiração.
+- **Aplicação de eventos:** `applyRealtimeEvent` (`src/shared/realtime/reconciliation.ts`) valida payload com Zod (`realtimeEventSchema`), ignora evento duplicado por `event.id`, ignora versão antiga por recurso (`nft:${nftId}` / `order:${orderId}`), ignora `order.updated` de outro `userId` e não regride pedido terminal (`confirmed`/`refused`) para `pending`. Após aplicar, marca o evento no estado em memória.
+- **Efeitos no cache (TanStack Query):** `nft.updated` invalida `nfts.detail`, `nfts.lists`, `cart.all` e `quote.all`. `order.updated` invalida `orders.detail(userId,orderId)` e `cart.all` (carrinho só muda de fato na confirmação pelo mock/fluxo de pedido, mas a invalidação é segura).
+- **Reconciliação no reconnect:** no evento `connect` do socket (inclui reconexão), o lifecycle invalida por REST: detalhes de NFTs presentes no cache (`getVisibleNftIds`), `nfts.lists`, `cart.current` do escopo atual (usuário autenticado ou guest), quote específica (`cartId+coupon`) quando conhecida ou `quote.all` como fallback seguro, e `orders.detail` do pedido pendente salvo em `sessionStorage` (`readCheckoutOrderId`).
+- **Isolamento/troca de usuário:** ao mudar `session.user.id`/expiração, o estado de dedupe/versão é resetado (`createRealtimeState`) para não suprimir eventos legítimos da nova sessão; caches privados continuam sendo limpos pelos fluxos existentes de logout/401.
+- **Testes:** unitários `src/test/unit/realtime-reconciliation.test.ts` e `src/test/unit/realtime-active-resources.test.ts`; E2E focado `src/test/e2e/realtime.spec.ts` (socket real + `/api/__mock/events/*`) cobrindo `nft.updated`, `order.updated` do usuário atual, ignore de outro usuário e reconciliação após reconnect sem regressão terminal.
 
 ## Session and cart policy (planned)
 
