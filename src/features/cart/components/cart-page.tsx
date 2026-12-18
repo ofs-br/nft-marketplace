@@ -64,6 +64,7 @@ export function CartPage() {
   if (cartQuery.isError || !cart) {
     return (
       <div className="mx-auto max-w-kurio px-6 py-10 lg:px-0">
+        <h1 className="text-headline-sm font-semibold">Carrinho</h1>
         <ErrorState
           title="Não foi possível carregar o carrinho."
           description={(cartQuery.error as Partial<ApiError>)?.message ?? 'Verifique sua conexão e tente novamente.'}
@@ -101,7 +102,8 @@ export function CartPage() {
   return (
     <div className="mx-auto max-w-kurio space-y-12 px-6 py-10 lg:px-0">
       <section aria-label="Carrinho de NFTs">
-        <nav aria-label="Trilha de navegação" className="font-mono text-label-lg">
+        <h1 className="text-headline-sm font-semibold">Seu carrinho</h1>
+        <nav aria-label="Trilha de navegação" className="mt-4 font-mono text-label-lg">
           <Link to="/" search={{ page: 1 }} className="text-foreground transition-colors hover:text-accent">Início</Link>
           <span aria-hidden="true" className="text-text-muted"> / </span>
           <Link to="/" search={{ page: 1 }} hash="catalogo" className="text-foreground transition-colors hover:text-accent">Mercado</Link>

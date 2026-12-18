@@ -236,6 +236,16 @@ Codes: `VALIDATION_ERROR | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | TRA
 - **Isolamento/troca de usuário:** ao mudar `session.user.id`/expiração, o estado de dedupe/versão é resetado (`createRealtimeState`) para não suprimir eventos legítimos da nova sessão; caches privados continuam sendo limpos pelos fluxos existentes de logout/401.
 - **Testes:** unitários `src/test/unit/realtime-reconciliation.test.ts` e `src/test/unit/realtime-active-resources.test.ts`; E2E focado `src/test/e2e/realtime.spec.ts` (socket real + `/api/__mock/events/*`) cobrindo `nft.updated`, `order.updated` do usuário atual, ignore de outro usuário e reconciliação após reconnect sem regressão terminal.
 
+## PR9 a11y/responsividade/fidelidade (implementado)
+
+- **Shell/localização:** `index.html` usa `lang="pt-BR"`; `src/routes/__root.tsx` abre com o skip link “Pular para o conteúdo” apontando para `<main id="main-content" tabIndex={-1}>` e traduz as telas de erro; textos visíveis de API/carrossel também estão em pt-BR. `globals.css` define `:focus-visible` global com `--color-primary`.
+- **Teclado/semântica:** `CatalogTabs` mantém o tablist custom (não há `TabsContent` para justificar Radix Tabs) com roving tabindex e setas/Home/End; os pontos do carrossel usam `role="group"`; o skeleton do catálogo usa `role="status"` + texto sr-only em vez de `aria-label` em `div`; há um `h1` visível por rota, incluindo carrinho. `FormControl` só referencia IDs de descrição/mensagem realmente montados e `FormMessage` usa `role="alert"` quando há erro.
+- **Reduced motion:** `prefersReducedMotion()`/`scrollBehavior()` em `src/app/lib/scroll.ts` centralizam a decisão; autoplay do carrossel e todo `scrollIntoView` (home, checkout, carteiras) usam comportamento instantâneo; `@media (prefers-reduced-motion: reduce)` também neutraliza animações/transições e mantém o shimmer desligado.
+- **Responsividade:** auditoria em 390/768/1440 nas rotas principais e com dialog/sheet aberto não encontrou overflow de documento; `CheckoutSkeleton` passou a ser visível no mobile (`grid` em vez de `hidden lg:grid`).
+- **Tokens/contraste:** `--spacing-cta-py` substitui o único `py-[10px]`; nenhum hardcode proibido de height/width/radius/text permanece em `src`. `--error` passou de `#ed1b2e` (4.00:1 sobre `--card`) para `#f45664` (5.31:1); `--destructive` permaneceu inalterado. `src/test/unit/contrast.test.ts` trava os pares WCAG.
+- **Evidência:** `src/test/e2e/accessibility.spec.ts` (12 casos em desktop e mobile) cobre skip link/idioma, tabs/headings/reduced-motion, overflow/skeleton, foco em dialog, associação de erro e live region. `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` (24 arquivos/129 testes), `pnpm build` e `pnpm test:e2e` (127 passed, 1 skipped) verdes. Limitei `workers: 2` em `playwright.config.ts` porque a suíte com workers ilimitados estourava o timeout de 30s por contenção de CPU (o mesmo conjunto passa com 2).
+- **Desvios:** não houve mudança de layout em `auth-dialog`/`cart-line-item`/`wallet-fields` porque a auditoria não encontrou overflow real; erros já combinam cor + ícone/texto; Lighthouse/deploy e os 12 cenários visuais permanecem nas PR10/PR11.
+
 ## Session and cart policy (planned)
 
 - Session recoverable after refresh; expiration handled during navigation and checkout with context preservation.

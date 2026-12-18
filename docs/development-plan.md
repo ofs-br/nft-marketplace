@@ -151,15 +151,17 @@
 - **Limites/desvios:** reconciliação usa invalidação TanStack Query (refetch REST) em vez de patchar payload no cache; isso é seguro e evita fonte paralela. E2E cobre efeitos ponta a ponta focados; cenários obrigatórios #9/#10 da matriz serão fechados/polidos no PR10.
 
 ### PR9 — A11y/responsividade/fidelidade
-- [ ] Passar teclado em todas as telas (incl. dialogs/drawers/selects/tabs).
-- [ ] Labels/erros associados; `aria-live` para status de compra/realtime.
-- [ ] Contraste/estados não só por cor.
-- [ ] 390/768/1440 sem overflow.
-- [ ] Skeletons estáveis em catálogo, detalhe, resumo do carrinho e telas protegidas com loading.
+- [x] Passar teclado em todas as telas (incl. dialogs/drawers/selects/tabs).
+- [x] Labels/erros associados; `aria-live` para status de compra/realtime.
+- [x] Contraste/estados não só por cor.
+- [x] 390/768/1440 sem overflow.
+- [x] Skeletons estáveis em catálogo, detalhe, resumo do carrinho e telas protegidas com loading.
 - [x] `prefers-reduced-motion` para shimmer/transições.
 - [x] Remover hardcodes proibidos.
 - **Checks:** lint a11y, E2E teclado/foco, revisão manual.
 - **Aceite:** sem bloqueios WCAG óbvios.
+- **Evidências:** branch `feat/9-a11y-responsividade-fidelidade` (PR #11, commits `5cba346`, `1fca0ee`, `8c97e70`, `d9e4c2e` + fechamento). Spec dedicado `src/test/e2e/accessibility.spec.ts` (12 casos, desktop e mobile) cobre skip link, `lang`, tabs com setas, `h1`, reduced motion, overflow em 390/768/1440, skeleton mobile, foco em dialog, `aria-describedby`/`role=alert` e live region; `src/test/unit/contrast.test.ts` (8 casos) trava o contraste dos tokens. Verificações: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit` (24 arquivos/129 testes), `pnpm build` e `pnpm test:e2e` (127 passed, 1 skipped) verdes; varredura estática de hardcodes sem resultados. Os 2 itens que já vinham marcados foram revalidados: reduced motion agora cobre autoplay/scroll além do shimmer, e o último `py-[10px]` virou token `--spacing-cta-py`.
+- **Limites/desvios:** `workers: 2` em `playwright.config.ts` estabiliza a suíte (com workers ilimitados, os cenários de pedido estouravam timeout por contenção de CPU); seletores ambíguos pré-existentes em `catalog.spec.ts`/`signup.spec.ts` foram escopados; `CatalogTabs` permanece custom (sem painéis) e nenhuma correção de overflow foi necessária nas rotas auditadas. PR10/PR11 permanecem com os 12 cenários/visuais e Lighthouse/deploy.
 
 ### PR10 — E2E completo + visual
 - [ ] Implementar os 12 cenários obrigatórios (ver matriz abaixo).

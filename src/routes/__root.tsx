@@ -107,6 +107,12 @@ function RootLayout() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-gutter-sm focus:left-gutter-sm focus:z-50 focus:rounded-control focus:bg-card focus:px-gutter-md focus:py-gutter-sm focus:text-foreground focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+      >
+        Pular para o conteúdo
+      </a>
       <SessionExpiryBridge />
       <RealtimeLifecycle />
       <div className={headerDesktopOnly ? "hidden lg:block" : undefined}>
@@ -122,6 +128,7 @@ function RootLayout() {
       </div>
       <main
         id="main-content"
+        tabIndex={-1}
         className={homeRoute ? "mx-auto w-full max-w-kurio px-page-margin py-gutter-xl max-lg:px-4 max-lg:py-4" : "mx-auto w-full max-w-kurio px-page-margin py-gutter-xl"}
       >
         <Outlet />
@@ -150,20 +157,20 @@ function NotFound() {
   return (
     <section aria-labelledby="not-found-title" className="space-y-2">
       <h1 id="not-found-title" className="text-headline-sm font-semibold">
-        Page not found
+        Página não encontrada
       </h1>
       <p className="text-muted-foreground">
-        The page you requested does not exist.
+        A página que você procura não existe.
       </p>
       <Link to="/" search={{ page: 1 }} className="text-primary underline">
-        Go home
+        Voltar ao início
       </Link>
     </section>
   );
 }
 
 function RouteError({ error }: { error: unknown }) {
-  const message = error instanceof Error ? error.message : "Unexpected error";
+  const message = error instanceof Error ? error.message : "Erro inesperado";
   return (
     <section
       aria-labelledby="route-error-title"
@@ -171,11 +178,11 @@ function RouteError({ error }: { error: unknown }) {
       role="alert"
     >
       <h1 id="route-error-title" className="text-headline-sm font-semibold">
-        Something went wrong
+        Algo deu errado
       </h1>
       <p className="text-muted-foreground">{message}</p>
       <Link to="/" search={{ page: 1 }} className="text-primary underline">
-        Go home
+        Voltar ao início
       </Link>
     </section>
   );

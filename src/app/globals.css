@@ -32,7 +32,7 @@
   --text-muted: #b0916a;
   --success: #00a66c;
   --success-foreground: #140d0a;
-  --error: #ed1b2e;
+  --error: #f45664;
   --error-foreground: #0a0a0a;
   --coral: #f0805f;
   --radius: 8px;
@@ -125,6 +125,7 @@
   --spacing-hero-mobile: 145px;
   --spacing-hero-copy: 600px;
   --spacing-hero-cta: 140px;
+  --spacing-cta-py: 10px;
   --spacing-hero-image: 47%;
   --spacing-hero-content: 56%;
   --spacing-pagination: 35px;
@@ -305,6 +306,11 @@
   * {
     border-color: var(--color-border);
   }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
 }
 
 body {
@@ -337,6 +343,18 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
   .skeleton-shimmer::after {
     animation: none;
   }
