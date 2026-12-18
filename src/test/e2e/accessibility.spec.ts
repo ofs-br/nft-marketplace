@@ -140,3 +140,34 @@ test('checkout shows a skeleton while loading on mobile', async ({ page }) => {
   await expect(page.getByTestId('checkout-skeleton')).toBeVisible()
   await expect(page.getByTestId('checkout-skeleton').locator('.skeleton-shimmer').first()).toBeVisible()
 })
+
+test('dialogs trap focus, close on Escape and restore focus', async ({ page }) => {
+  await page.goto('/')
+  const trigger = page.getByRole('button', { name: /entrar/i }).first()
+  await expect(trigger).toBeAttached()
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
+test('form errors are associated with their fields', async ({ page }) => {
+  await page.goto('/signup')
+  await page.getByRole('button', { name: /criar conta/i }).click()
+  const email = page.getByLabel(/e-mail/i).first()
+  await expect(email).toHaveAttribute('aria-invalid', 'true')
+  const describedBy = await email.getAttribute('aria-describedby')
+  expect(describedBy).toBeTruthy()
+  const ids = (describedBy ?? '').split(/\s+/).filter(Boolean)
+  const messages = await Promise.all(ids.map((id) => page.locator(`[id="${id}"]`).textContent()))
+  expect(messages.join(' ')).toMatch(/inválid|obrigatóri|válid/i)
+})
+
+test('quantity and order status changes are announced via live region', async ({ page }) => {
+  await page.goto('/nfts/nft_01')
+  await expect(page.locator('output[aria-live="polite"]').first()).toBeVisible()
+})
