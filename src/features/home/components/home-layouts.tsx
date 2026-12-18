@@ -23,7 +23,7 @@ import type {
 } from "@/shared/contracts/catalog";
 import { useCatalog } from "@/app/hooks/use-catalog";
 import { nftImage } from "@/app/lib/nft-images";
-import { scrollToCatalog, scrollToTop } from "@/app/lib/scroll";
+import { prefersReducedMotion, scrollBehavior, scrollToCatalog, scrollToTop } from "@/app/lib/scroll";
 import { Sheet } from "@/components/shared/sheet";
 import { CatalogFilters } from "@/features/catalog/components/catalog-filters";
 import { CatalogTabs } from "@/features/catalog/components/catalog-tabs";
@@ -183,7 +183,7 @@ function DesktopHero() {
   }, [api]);
 
   useEffect(() => {
-    if (!api || featured.length <= 1) return;
+    if (!api || featured.length <= 1 || prefersReducedMotion()) return;
     const id = window.setInterval(() => {
       api.scrollNext();
     }, 10000);
@@ -193,7 +193,7 @@ function DesktopHero() {
   const scrollToCatalog = () => {
     document
       .getElementById("catalogo")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      ?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
 
   return (
@@ -227,6 +227,7 @@ function DesktopHero() {
 
             <div
               className="flex w-full items-center justify-end gap-2 pr-1"
+              role="group"
               aria-label="Seletores do carrossel"
             >
               {featured.map((slide, index) => {

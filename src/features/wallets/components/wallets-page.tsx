@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/shared/skeleton'
 import { AccountLayout } from '@/features/account/components/account-layout'
 import { AccountTabs } from '@/features/account/components/account-tabs'
 import type { ApiError } from '@/shared/contracts/common'
+import { scrollBehavior } from '@/app/lib/scroll'
 import { useWallets } from '../hooks/use-wallets'
 import { PrimaryWalletForm } from './primary-wallet-form'
 import { SecondaryWalletSection } from './secondary-wallet-section'
@@ -37,7 +38,7 @@ export function WalletsPage() {
     requestAnimationFrame(() => {
       document
         .getElementById('carteira-secundaria')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        ?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
     })
   }
 

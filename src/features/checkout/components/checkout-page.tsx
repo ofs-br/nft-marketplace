@@ -12,6 +12,7 @@ import type { ApiError } from '@/shared/contracts/common'
 import type { CheckoutWallet } from '@/shared/contracts/orders'
 import { queryKeys } from '@/shared/query/keys'
 import { isMobileViewport } from '@/shared/lib/viewport'
+import { scrollBehavior } from '@/app/lib/scroll'
 import { useCart } from '@/app/hooks/use-cart'
 import { useCartQuote } from '@/app/hooks/use-cart-quote'
 import { useAuthSession } from '@/features/auth/hooks/use-auth-session'
@@ -245,7 +246,7 @@ export function CheckoutPage() {
 
   const scrollToWalletOptions = () => {
     document.getElementById('checkout-wallet-options')?.scrollIntoView({
-      behavior: 'smooth',
+      behavior: scrollBehavior(),
       block: 'center',
     })
   }
