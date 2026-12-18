@@ -82,9 +82,12 @@ test('reduced motion uses instant scrolling when navigating to the catalog', asy
       return original.call(this, options)
     }
   })
-  const marketLink = page.getByRole('link', { name: 'Mercado' })
-  await expect(marketLink).toBeVisible()
-  await marketLink.click()
+  const catalogTrigger =
+    (page.viewportSize()?.width ?? 1440) < 640
+      ? page.getByRole('button', { name: 'Ir para catálogo' })
+      : page.getByRole('link', { name: 'Mercado' })
+  await expect(catalogTrigger).toBeVisible()
+  await catalogTrigger.click()
   await expect(page.locator('html')).toHaveAttribute('data-scroll-behaviors', 'auto')
 })
 
@@ -169,5 +172,5 @@ test('form errors are associated with their fields', async ({ page }) => {
 
 test('quantity and order status changes are announced via live region', async ({ page }) => {
   await page.goto('/nfts/nft_01')
-  await expect(page.locator('output[aria-live="polite"]').first()).toBeVisible()
+  await expect(page.locator('output[aria-live="polite"]').filter({ visible: true }).first()).toBeVisible()
 })

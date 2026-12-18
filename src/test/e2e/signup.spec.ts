@@ -249,10 +249,11 @@ test.describe('signup modal', () => {
     await page.goto('/signup')
 
     const email = `direto-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`
-    await page.getByPlaceholder('Nome de usuário').fill('Pessoa Direta')
-    await page.getByPlaceholder('Digite seu e-mail').fill(email)
-    await page.getByPlaceholder('Senha', { exact: true }).fill('password123')
-    await page.getByPlaceholder('Confirmar senha').fill('password123')
+    const form = page.getByRole('region', { name: 'Criar conta' })
+    await form.getByPlaceholder('Nome de usuário').fill('Pessoa Direta')
+    await form.getByPlaceholder('Digite seu e-mail').fill(email)
+    await form.getByPlaceholder('Senha', { exact: true }).fill('password123')
+    await form.getByPlaceholder('Confirmar senha').fill('password123')
     await page.getByRole('button', { name: 'Criar conta' }).click()
 
     await expect(page.getByText('Conta criada com sucesso.')).toBeVisible()
