@@ -128,7 +128,7 @@ const CarouselPrevious = React.forwardRef<HTMLButtonElement, React.ComponentProp
       {...props}
     >
       <ArrowLeft className="h-icon-xs w-icon-xs" />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">Slide anterior</span>
     </Button>
   )
 })
@@ -147,7 +147,7 @@ const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
       {...props}
     >
       <ArrowRight className="h-icon-xs w-icon-xs" />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">Próximo slide</span>
     </Button>
   )
 })
