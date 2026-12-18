@@ -33,7 +33,7 @@ import type { WalletProvider } from '../lib/wallet-providers'
 
 function CheckoutSkeleton() {
   return (
-    <div className="hidden gap-gutter-xl lg:grid lg:grid-cols-[minmax(0,1fr)_var(--spacing-checkout-summary)]">
+    <div data-testid="checkout-skeleton" className="grid gap-gutter-xl lg:grid-cols-[minmax(0,1fr)_var(--spacing-checkout-summary)]">
       <div className="space-y-6">
         <Skeleton className="h-5 w-56 rounded-control" />
         <div className="grid gap-6 lg:grid-cols-2">

@@ -1,4 +1,36 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+const demoEmail = 'ava@example.com'
+const demoPassword = 'password123'
+
+async function selectScenario(page: Page, scenario: string) {
+  const response = await page.evaluate(async (selected) => {
+    const result = await fetch('/api/__mock/reset', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ scenario: selected }),
+    })
+    return { status: result.status, body: await result.text() }
+  }, scenario)
+  expect(response.status, response.body).toBe(200)
+}
+
+async function login(page: Page) {
+  await page.goto('/login?redirect=%2Fcheckout')
+  const panel = page.locator('section[aria-labelledby="login-title"]')
+  await panel.getByPlaceholder('Digite seu e-mail').fill(demoEmail)
+  await panel.getByPlaceholder('Senha', { exact: true }).fill(demoPassword)
+  await panel.getByRole('button', { name: 'Entrar' }).click()
+  await expect(page).not.toHaveURL(/\/login/)
+}
+
+async function addAuroraToCart(page: Page) {
+  await page.goto('/nfts/nft_01')
+  const detail = page.locator('article').filter({ visible: true })
+  await expect(detail.getByRole('heading', { name: 'Aurora Genesis' })).toBeVisible()
+  await detail.getByRole('button', { name: /comprar/i }).first().click()
+  await expect(page.getByText(/Adicionado ao carrinho/i)).toBeVisible()
+}
 
 test('skip link is the first focusable element and jumps to main content', async ({ page }) => {
   await page.goto('/')
@@ -54,4 +86,57 @@ test('reduced motion uses instant scrolling when navigating to the catalog', asy
   await expect(marketLink).toBeVisible()
   await marketLink.click()
   await expect(page.locator('html')).toHaveAttribute('data-scroll-behaviors', 'auto')
+})
+
+const routes = ['/', '/nfts/nft_01', '/cart', '/login', '/signup']
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1440, height: 900 },
+]) {
+  test(`no horizontal overflow at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    for (const route of routes) {
+      await page.goto(route)
+      await expect(page.locator('#main-content')).toBeAttached()
+      await expect
+        .poll(async () => {
+          try {
+            return await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+          } catch {
+            return false // navegação do router pode destruir o contexto durante o poll
+          }
+        })
+        .toBe(true)
+    }
+
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Entrar' }).first().click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      .toBe(true)
+  })
+}
+
+test('checkout shows a skeleton while loading on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller))
+  await selectScenario(page, 'happy-path')
+  await addAuroraToCart(page) // auxiliar local igual a checkout.spec.ts:27
+  await page.waitForLoadState('networkidle') // cenários determinísticos: ver gotcha em docs/architecture.md:274
+  // POST /api/__mock/scenario troca a latência sem limpar o carrinho (mock-control.ts:60)
+  await page.evaluate(async () => {
+    await fetch('/api/__mock/scenario', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ scenario: 'slow-out-of-order' }),
+    })
+  })
+  await login(page) // redirect=%2Fcheckout
+  await expect(page).toHaveURL(/\/checkout/)
+  await expect(page.getByTestId('checkout-skeleton')).toBeVisible()
+  await expect(page.getByTestId('checkout-skeleton').locator('.skeleton-shimmer').first()).toBeVisible()
 })
