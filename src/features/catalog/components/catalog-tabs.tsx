@@ -1,3 +1,4 @@
+import { useRef, type KeyboardEvent } from 'react'
 import type { CatalogSort } from '@/shared/contracts/catalog'
 import { cn } from '@/shared/lib/utils'
 
@@ -8,21 +9,53 @@ const tabs: Array<{ value: CatalogSort | undefined; label: string }> = [
 ]
 
 export function CatalogTabs({ sort, onChange, variant = 'desktop' }: { sort?: CatalogSort; onChange: (sort?: CatalogSort) => void; variant?: 'desktop' | 'mobile' }) {
+  const buttons = useRef<Array<HTMLButtonElement | null>>([])
+  const selectedIndex = tabs.findIndex((tab) => (sort ?? undefined) === tab.value)
+  const tabStopIndex = selectedIndex === -1 ? 0 : selectedIndex
+
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next = index
+    switch (event.key) {
+      case 'ArrowRight':
+        next = (index + 1) % tabs.length
+        break
+      case 'ArrowLeft':
+        next = (index - 1 + tabs.length) % tabs.length
+        break
+      case 'Home':
+        next = 0
+        break
+      case 'End':
+        next = tabs.length - 1
+        break
+      default:
+        return
+    }
+    event.preventDefault()
+    const target = tabs[next]
+    if (!target) return
+    onChange(target.value)
+    buttons.current[next]?.focus()
+  }
+
   return (
     <div
       className={cn('flex overflow-x-auto', variant === 'desktop' ? 'gap-5 border-b border-outline-variant pb-2' : 'gap-4 pb-1')}
       role="tablist"
       aria-label="Filtrar catálogo"
     >
-      {tabs.map((tab) => {
-        const selected = sort === tab.value || (!sort && !tab.value)
+      {tabs.map((tab, index) => {
+        const selected = selectedIndex === index
         return (
           <button
             key={tab.label}
+            ref={(element) => { buttons.current[index] = element }}
             type="button"
             role="tab"
             aria-selected={selected}
+            tabIndex={index === tabStopIndex ? 0 : -1}
             onClick={() => onChange(tab.value)}
+            onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
               'shrink-0 whitespace-nowrap font-mono transition-colors',
               variant === 'desktop' ? 'pb-1 text-label-lg font-medium leading-4' : 'pb-1 text-body-sm leading-4',

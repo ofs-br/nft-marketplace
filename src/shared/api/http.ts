@@ -68,7 +68,7 @@ http.interceptors.response.use(
     const normalized: ApiError = {
       status,
       code,
-      message: payload?.message ?? (isTimeout ? 'Request timed out' : error.message) ?? 'Unexpected error',
+      message: payload?.message ?? (isTimeout ? 'Tempo limite excedido' : error.message) ?? 'Erro inesperado',
       details: payload?.details,
       isTransient: status >= 500 || status === 0 || code === 'TRANSIENT_ERROR' || isTimeout,
       isAuthExpired: status === 401 || code === 'UNAUTHORIZED',

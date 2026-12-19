@@ -175,7 +175,7 @@ export function Footer() {
                     onChange={(event) => setEmail(event.target.value)}
                     aria-label="Digite seu e-mail para a newsletter"
                     placeholder="digite seu e-mail..."
-                    className="min-w-0 flex-1 bg-transparent pl-icon-2xs text-footer-input text-foreground outline-none placeholder:text-text-muted"
+                    className="min-w-0 flex-1 bg-transparent pl-icon-2xs text-footer-input text-foreground placeholder:text-text-muted"
                   />
                   <button
                     type="submit"

@@ -50,7 +50,7 @@ const useFormField = () => {
     throw new Error("useFormField should be used within <FormField>")
   }
 
-  const { id } = itemContext
+  const { id, describedByIds, registerDescribedBy } = itemContext
 
   return {
     id,
@@ -58,12 +58,16 @@ const useFormField = () => {
     formItemId: `${id}-form-item`,
     formDescriptionId: `${id}-form-item-description`,
     formMessageId: `${id}-form-item-message`,
+    describedByIds,
+    registerDescribedBy,
     ...fieldState,
   }
 }
 
 type FormItemContextValue = {
   id: string
+  describedByIds: string[]
+  registerDescribedBy: (id: string, registered: boolean) => void
 }
 
 const FormItemContext = React.createContext<FormItemContextValue>(
@@ -72,9 +76,25 @@ const FormItemContext = React.createContext<FormItemContextValue>(
 
 function FormItem({ className, ...props }: React.ComponentProps<"div">) {
   const id = React.useId()
+  const [describedByIds, setDescribedByIds] = React.useState<string[]>([])
+
+  const registerDescribedBy = React.useCallback((partId: string, registered: boolean) => {
+    setDescribedByIds((current) =>
+      registered
+        ? current.includes(partId)
+          ? current
+          : [...current, partId]
+        : current.filter((item) => item !== partId),
+    )
+  }, [])
+
+  const value = React.useMemo(
+    () => ({ id, describedByIds, registerDescribedBy }),
+    [id, describedByIds, registerDescribedBy],
+  )
 
   return (
-    <FormItemContext.Provider value={{ id }}>
+    <FormItemContext.Provider value={value}>
       <div
         data-slot="form-item"
         className={cn("grid gap-2", className)}
@@ -102,17 +122,13 @@ function FormLabel({
 }
 
 function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
-  const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
+  const { error, formItemId, describedByIds } = useFormField()
 
   return (
     <Slot
       data-slot="form-control"
       id={formItemId}
-      aria-describedby={
-        !error
-          ? `${formDescriptionId}`
-          : `${formDescriptionId} ${formMessageId}`
-      }
+      aria-describedby={describedByIds.length > 0 ? describedByIds.join(" ") : undefined}
       aria-invalid={!!error}
       {...props}
     />
@@ -120,7 +136,12 @@ function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
 }
 
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
-  const { formDescriptionId } = useFormField()
+  const { formDescriptionId, registerDescribedBy } = useFormField()
+
+  React.useEffect(() => {
+    registerDescribedBy(formDescriptionId, true)
+    return () => registerDescribedBy(formDescriptionId, false)
+  }, [formDescriptionId, registerDescribedBy])
 
   return (
     <p
@@ -133,8 +154,14 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
-  const { error, formMessageId } = useFormField()
+  const { error, formMessageId, registerDescribedBy } = useFormField()
   const body = error ? String(error?.message ?? "") : props.children
+
+  React.useEffect(() => {
+    if (!body) return
+    registerDescribedBy(formMessageId, true)
+    return () => registerDescribedBy(formMessageId, false)
+  }, [body, formMessageId, registerDescribedBy])
 
   if (!body) {
     return null
@@ -144,6 +171,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="form-message"
       id={formMessageId}
+      role={error ? "alert" : undefined}
       className={cn("text-body-sm text-error", className)}
       {...props}
     >

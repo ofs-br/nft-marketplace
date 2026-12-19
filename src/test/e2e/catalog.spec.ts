@@ -17,10 +17,10 @@ test.describe('catalog', () => {
     await expect(page.getByRole('tab', { name: 'Novos lançamentos' })).toBeVisible()
     await expect(page.getByRole('tab', { name: 'Em alta' })).toBeVisible()
 
-    await expect(page.getByText('Coleções')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Catálogo de NFTs' }).getByText('Coleções')).toBeVisible()
     await expect(page.getByRole('slider', { name: 'Preço mínimo em ETH' })).toBeVisible()
     await expect(page.getByRole('slider', { name: 'Preço máximo em ETH' })).toBeVisible()
-    await expect(page.getByText('Rede')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Catálogo de NFTs' }).getByText('Rede', { exact: true })).toBeVisible()
 
     await page.getByLabel('Ordenar por').selectOption('price_asc')
     await expect(page).toHaveURL(/sort=price_asc/)

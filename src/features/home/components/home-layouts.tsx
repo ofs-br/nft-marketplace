@@ -23,7 +23,7 @@ import type {
 } from "@/shared/contracts/catalog";
 import { useCatalog } from "@/app/hooks/use-catalog";
 import { nftImage } from "@/app/lib/nft-images";
-import { scrollToCatalog, scrollToTop } from "@/app/lib/scroll";
+import { prefersReducedMotion, scrollBehavior, scrollToCatalog, scrollToTop } from "@/app/lib/scroll";
 import { Sheet } from "@/components/shared/sheet";
 import { CatalogFilters } from "@/features/catalog/components/catalog-filters";
 import { CatalogTabs } from "@/features/catalog/components/catalog-tabs";
@@ -91,7 +91,7 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent font-mono text-body-sm font-bold text-foreground outline-none placeholder:text-secondary"
+            className="min-w-0 flex-1 bg-transparent font-mono text-body-sm font-bold text-foreground placeholder:text-secondary"
             placeholder="Explorar coleções"
             aria-label="Explorar coleções"
           />
@@ -183,7 +183,7 @@ function DesktopHero() {
   }, [api]);
 
   useEffect(() => {
-    if (!api || featured.length <= 1) return;
+    if (!api || featured.length <= 1 || prefersReducedMotion()) return;
     const id = window.setInterval(() => {
       api.scrollNext();
     }, 10000);
@@ -193,7 +193,7 @@ function DesktopHero() {
   const scrollToCatalog = () => {
     document
       .getElementById("catalogo")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      ?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
 
   return (
@@ -220,13 +220,14 @@ function DesktopHero() {
             <button
               type="button"
               onClick={scrollToCatalog}
-              className="inline-flex h-control w-hero-cta items-center justify-center rounded-cta bg-primary px-7 py-[10px] font-mono text-body-lg font-bold text-primary-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex h-control w-hero-cta items-center justify-center rounded-cta bg-primary px-7 py-cta-py font-mono text-body-lg font-bold text-primary-foreground transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               EXPLORAR
             </button>
 
             <div
               className="flex w-full items-center justify-end gap-2 pr-1"
+              role="group"
               aria-label="Seletores do carrossel"
             >
               {featured.map((slide, index) => {

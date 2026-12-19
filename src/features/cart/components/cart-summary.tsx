@@ -48,7 +48,7 @@ export function CartSummary({ quote, quoteLoading, quoteUpdating, couponError, o
             value={code}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Digite o código promocional..."
-            className="min-w-0 flex-1 bg-transparent px-3 font-mono text-helper text-foreground outline-none placeholder:text-muted-foreground"
+            className="min-w-0 flex-1 bg-transparent px-3 font-mono text-helper text-foreground placeholder:text-muted-foreground"
             aria-invalid={Boolean(couponError)}
             aria-describedby={couponError ? 'cart-coupon-error' : undefined}
             autoComplete="off"

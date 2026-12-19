@@ -27,28 +27,29 @@ function CatalogSkeleton({
 }) {
   const count = variant === "desktop" ? 9 : 4;
   return (
-    <div
-      className={
-        variant === "desktop"
-          ? "grid grid-cols-3 gap-x-8 gap-y-card-row-gap"
-          : "grid grid-cols-2 gap-4"
-      }
-      aria-busy="true"
-      aria-label="Carregando catálogo"
-    >
-      {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="min-w-0">
-          <Skeleton
-            className={
-              variant === "desktop"
-                ? "aspect-nft-card rounded-sm"
-                : "aspect-square rounded-2xl"
-            }
-          />
-          <Skeleton className="mt-3 h-4 w-4/5 rounded-sm" />
-          <Skeleton className="mt-2 h-4 w-2/5 rounded-sm" />
-        </div>
-      ))}
+    <div role="status" aria-busy="true">
+      <span className="sr-only">Carregando catálogo</span>
+      <div
+        className={
+          variant === "desktop"
+            ? "grid grid-cols-3 gap-x-8 gap-y-card-row-gap"
+            : "grid grid-cols-2 gap-4"
+        }
+      >
+        {Array.from({ length: count }).map((_, index) => (
+          <div key={index} className="min-w-0">
+            <Skeleton
+              className={
+                variant === "desktop"
+                  ? "aspect-nft-card rounded-sm"
+                  : "aspect-square rounded-2xl"
+              }
+            />
+            <Skeleton className="mt-3 h-4 w-4/5 rounded-sm" />
+            <Skeleton className="mt-2 h-4 w-2/5 rounded-sm" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -161,7 +162,7 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
                     sort: value === "default" ? undefined : value,
                   });
                 }}
-                className="appearance-none bg-transparent pr-6 font-mono text-label-lg text-foreground outline-none"
+                className="appearance-none bg-transparent pr-6 font-mono text-label-lg text-foreground"
               >
                 {sortOptions.map((option) => (
                   <option
