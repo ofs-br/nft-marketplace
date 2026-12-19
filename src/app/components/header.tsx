@@ -183,7 +183,7 @@ export function Header({
                   }}
                   aria-label="Buscar no catálogo"
                   placeholder="Buscar no catálogo"
-                  className="w-header-search min-w-0 bg-transparent font-mono text-body-sm text-foreground outline-none placeholder:text-secondary"
+                  className="w-header-search min-w-0 bg-transparent font-mono text-body-sm text-foreground placeholder:text-secondary"
                 />
               </label>
               <Button

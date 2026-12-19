@@ -162,7 +162,7 @@ export function DesktopCatalog({ search }: { search: CatalogSearch }) {
                     sort: value === "default" ? undefined : value,
                   });
                 }}
-                className="appearance-none bg-transparent pr-6 font-mono text-label-lg text-foreground outline-none"
+                className="appearance-none bg-transparent pr-6 font-mono text-label-lg text-foreground"
               >
                 {sortOptions.map((option) => (
                   <option

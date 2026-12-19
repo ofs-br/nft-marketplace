@@ -10,6 +10,8 @@ const tabs: Array<{ value: CatalogSort | undefined; label: string }> = [
 
 export function CatalogTabs({ sort, onChange, variant = 'desktop' }: { sort?: CatalogSort; onChange: (sort?: CatalogSort) => void; variant?: 'desktop' | 'mobile' }) {
   const buttons = useRef<Array<HTMLButtonElement | null>>([])
+  const selectedIndex = tabs.findIndex((tab) => (sort ?? undefined) === tab.value)
+  const tabStopIndex = selectedIndex === -1 ? 0 : selectedIndex
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let next = index
@@ -43,7 +45,7 @@ export function CatalogTabs({ sort, onChange, variant = 'desktop' }: { sort?: Ca
       aria-label="Filtrar catálogo"
     >
       {tabs.map((tab, index) => {
-        const selected = sort === tab.value || (!sort && !tab.value)
+        const selected = selectedIndex === index
         return (
           <button
             key={tab.label}
@@ -51,7 +53,7 @@ export function CatalogTabs({ sort, onChange, variant = 'desktop' }: { sort?: Ca
             type="button"
             role="tab"
             aria-selected={selected}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={index === tabStopIndex ? 0 : -1}
             onClick={() => onChange(tab.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(

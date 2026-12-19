@@ -59,6 +59,45 @@ test('catalog tabs respond to arrow keys with a single tab stop', async ({ page 
   await page.keyboard.press('ArrowRight')
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
   await expect(tabs.nth(1)).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true')
+  await expect(tabs.nth(2)).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
+  await expect(tabs.first()).toBeFocused()
+})
+
+test('catalog tabs keep a keyboard tab stop when sort is not a tab value', async ({ page }) => {
+  await page.goto('/?page=1&sort=price_asc')
+  const tabs = page.getByRole('tab').filter({ visible: true })
+  await expect(tabs).toHaveCount(3)
+  await expect(tabs.first()).toHaveAttribute('tabindex', '0')
+  await expect(tabs.nth(1)).toHaveAttribute('tabindex', '-1')
+  await expect(tabs.nth(2)).toHaveAttribute('tabindex', '-1')
+  await expect(tabs.first()).toHaveAttribute('aria-selected', 'false')
+  await tabs.first().focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
+  await expect(tabs.nth(1)).toBeFocused()
+})
+
+test('native controls keep a visible focus indicator', async ({ page }) => {
+  await page.goto('/?page=1')
+  const input =
+    (page.viewportSize()?.width ?? 1440) < 640
+      ? page.getByLabel('Explorar coleções')
+      : page.getByLabel('Ordenar por')
+  await expect(input).toBeVisible()
+  await input.focus()
+  const styles = await input.evaluate((el) => {
+    const computed = getComputedStyle(el)
+    return {
+      outlineStyle: computed.outlineStyle,
+      outlineWidth: parseFloat(computed.outlineWidth),
+    }
+  })
+  expect(styles.outlineStyle).not.toBe('none')
+  expect(styles.outlineWidth).toBeGreaterThan(0)
 })
 
 test('each route exposes exactly one h1 and cart has a visible one', async ({ page }) => {

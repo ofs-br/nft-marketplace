@@ -38,7 +38,11 @@ describe('contraste dos tokens de texto e estado', () => {
     expect(contrast(token(foreground), token(background))).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('foco (ring) sobre fundo atinge 3:1', () => {
-    expect(contrast(token('ring'), token('background'))).toBeGreaterThanOrEqual(3)
+  it('indicador de foco (primary) sobre fundo atinge 3:1', () => {
+    expect(contrast(token('primary'), token('background'))).toBeGreaterThanOrEqual(3)
+  })
+
+  it('indicador de foco (primary) sobre superfície de card atinge 3:1', () => {
+    expect(contrast(token('primary'), token('card'))).toBeGreaterThanOrEqual(3)
   })
 })

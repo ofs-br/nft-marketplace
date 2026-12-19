@@ -91,7 +91,7 @@ export function MobileHome({ search }: { search: CatalogSearch }) {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="min-w-0 flex-1 bg-transparent font-mono text-body-sm font-bold text-foreground outline-none placeholder:text-secondary"
+            className="min-w-0 flex-1 bg-transparent font-mono text-body-sm font-bold text-foreground placeholder:text-secondary"
             placeholder="Explorar coleções"
             aria-label="Explorar coleções"
           />
